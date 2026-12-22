@@ -159,6 +159,8 @@ function qSentence(s, pool, k) {
   for (const x of shuffle(pool)) if (out.length < 3 && !out.some(o => o.m[0] === x.m[0] || o.m[1] === x.m[1])) out.push(x);
   return {k, day: s.day, tr: s.tr, a: s.m, o: shuffle(out).map(x => x.m)};
 }
+/* Role-play: you hear one person's line and say the answer of the other from memory. */
+const roles = (l, max) => l.map((x, i) => i && l[i - 1].who !== x.who && {k: "speak", day: x.day, tr: x.tr, m: x.m, a: x.tr, said: l[i - 1].tr, role: 1}).filter(x => x && x.said).filter((x, i, a) => a.length <= max || i % 2 === 0).slice(0, max);
 function guide(day, days, part) {
   const all = wordsOf(days.filter(d => d.n <= Math.max(day.n, 2))), said = sentencesOf(day), out = [];
   if (part <= 2) {
@@ -187,8 +189,8 @@ function guide(day, days, part) {
   }
   if (part === 4) {
     const l = lines(day.dialog.l).map(([who, tr, en, ru]) => ({who, tr, m: [en, ru], day: day.n}));
-    const [a, b, c] = shuffle(l);
-    out.push({k: "chat", h: day.dialog.t, l}, qSentence(a, l, "mean"), qSentence(b, l, "catch"), qSentence(c, l, "catch"));
+    const [a, b] = shuffle(l);
+    out.push({k: "chat", h: day.dialog.t, l}, qSentence(a, l, "mean"), qSentence(b, l, "catch"), ...roles(l, 3));
     out.push(...pick(l.filter(orderable), 1).map(qOrder), ...lines(X.TALKS).filter(x => +x[0] === day.n).map(qTalk), {k: "note", p: day.az}, ...azPairs(wordsOf([day]), all, 2));
   }
   if (part === 7) return speakRun(day.n);

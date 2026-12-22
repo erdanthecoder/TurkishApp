@@ -1,6 +1,6 @@
 /* Pages and exercises. Views are addressed by the hash: #course #day-5 #review #tenses #words #phrases #azerbaijani #progress */
 {
-const {lines, norm, check, shuffle, pick, wordsOf, synonym, guide, setup, example, readAz, ask, item, strength, card, steps, talks, checkOwn, azQuiz, PARTS, CARDS, grade, due, iso} = Learn;
+const {lines, norm, check, shuffle, pick, wordsOf, sentencesOf, synonym, guide, setup, example, readAz, ask, item, strength, card, steps, talks, checkOwn, azQuiz, PARTS, CARDS, grade, due, iso} = Learn;
 const SAYINGS = setup({TALKS, STORIES, AZ, PHRASES, SPEAK, HEAR}, COURSE);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $("#view"), WORDS = wordsOf(COURSE), BY = Object.fromEntries([...SAYINGS, ...WORDS].map(w => [w.tr, w]));
@@ -35,12 +35,14 @@ const UI = {
   enough1: ["That is enough for today", "На сегодня достаточно"], enough2: ["Sleep makes new words stick. Come back tomorrow: the app will ask you again at the right moment.", "Новые слова закрепляются во сне. Приходите завтра: приложение спросит их в нужный момент."], further: ["Continue anyway", "Всё равно продолжить"], finish: ["Finish for today", "Закончить на сегодня"],
   heavy: ["Many old words are still waiting. New ones would push them out, so it is better to stop here and continue tomorrow.", "Ещё много старых слов ждут повторения. Новые вытеснят их, поэтому лучше остановиться и продолжить завтра."], nextSet: ["Next questions:", "Следующие вопросы:"],
   mission: ["Use it today", "Скажите это сегодня"], mission2: ["Say this to a real person. One real conversation is worth ten exercises.", "Скажите это живому человеку. Один настоящий разговор стоит десяти упражнений."], did: ["I said it to someone", "Я сказал(а) это кому-то"], didYes: ["Well done! Tomorrow there is a new one.", "Отлично! Завтра будет новая фраза."],
+  qrole: ["Role-play. Answer aloud in Turkish", "Сыграйте роль. Ответьте вслух по-турецки"], youSay: ["You say:", "Вы говорите:"],
+  walk: ["Listen and repeat", "Слушайте и повторяйте"], walkHelp: ["Hands-free, for walking or cooking. You hear a sentence you have learnt, repeat it aloud in the pause, and hear it once more. Keep the screen on.", "Без рук: на прогулке или на кухне. Вы слышите выученную фразу, повторяете её вслух в паузе и слышите ещё раз. Не выключайте экран."],
   memory: ["How firmly you remember", "Насколько прочно вы помните"], m0: ["New", "Новое"], m1: ["Settling, a week or more", "Закрепляется, от недели"], m2: ["Firm, a month or more", "Прочно, от месяца"], m3: ["Long-term, four months or more", "Надолго, от четырёх месяцев"],
   cboth: ["Say the Turkish aloud. Listen to the Azerbaijani", "Скажите вслух по-турецки. Послушайте по-азербайджански"], reads: ["read:", "читается:"], reveal: ["Show the answer", "Показать ответ"], said: ["I said it", "Я сказал(а)"], notyet: ["Not yet", "Пока нет"], first1: ["First, wake up your memory:", "Сначала освежите память:"], warm: ["Review", "Повторить"], thenLesson: ["Go straight to the lesson", "Сразу к уроку"],
   qreply: ["What do you answer?", "Что вы ответите?"], qwrite: ["Write your own reply in Turkish", "Напишите свой ответ по-турецки"], qread: ["What does the story say?", "Что было в рассказе?"], cstory: ["Listen and read. Then show the meanings", "Слушайте и читайте. Потом откройте перевод"],
   qazto: ["How do they say it in Azerbaijan?", "Как это говорят в Азербайджане?"], qazfrom: ["You hear this in Azerbaijan. What is it in Turkish?", "Вы слышите это в Азербайджане. Как это по-турецки?"], qaztrap: ["You hear this in Azerbaijan. What does it mean there?", "Вы слышите это в Азербайджане. Что это там значит?"],
   keys: ["Good, the important words are there. Compare your sentence with this:", "Хорошо, главные слова есть. Сравните своё предложение с этим:"], models: ["You could say:", "Можно сказать так:"], yours: ["You wrote:", "Вы написали:"], model: ["Show me an answer", "Показать ответ"], enough: ["One short sentence is enough.", "Достаточно одного короткого предложения."],
-  practice: ["Practice", "Практика"], mPractice: ["Stories, situations and an Azerbaijani quiz", "Рассказы, ситуации и тест по азербайджанскому"], stories: ["Short stories", "Короткие рассказы"], stHelp: ["Each one uses words and grammar up to its day.", "В каждом слова и грамматика до указанного дня."],
+  practice: ["Practice", "Практика"], mPractice: ["Listen and repeat, stories, situations, Azerbaijani quiz", "Слушать и повторять, рассказы, ситуации, тест по азербайджанскому"], stories: ["Short stories", "Короткие рассказы"], stHelp: ["Each one uses words and grammar up to its day.", "В каждом слова и грамматика до указанного дня."],
   sits: ["Situations", "Ситуации"], siHelp: ["8 real-life moments: choose a reply or write your own.", "8 ситуаций из жизни: выберите ответ или напишите свой."], azq: ["Azerbaijani quiz", "Тест по азербайджанскому"], azqHelp: ["12 questions on the everyday words that differ and the words that trick you.", "12 вопросов о бытовых словах, которые отличаются, и о словах-ловушках."],
   today: ["Your steps for today", "Ваши шаги на сегодня"], go: ["Continue", "Продолжить"], startNow: ["Start", "Начать"], partOf: ["Step", "Шаг"],
   partDone: ["Step finished!", "Шаг пройден!"], partNext: ["Next:", "Дальше:"], pause: ["Take a break", "Сделать перерыв"], replay: ["Repeat this step", "Повторить шаг"],
@@ -237,7 +239,9 @@ function drawCard(R, c) {
   }
 }
 function drawSpeak(R, q) {
-  shell(R, "qspeak", `<p class="ask">${esc(L(q.m))}</p><div id="shown"></div>`, `<div class="foot"><button class="btn" id="reveal">${t("reveal")}</button></div>`);
+  if (q.said) Sound.stop();
+  shell(R, q.role ? "qrole" : "qspeak", `${q.said ? `<div class="talk"><div class="bubble">${say(q.said)}<b lang="tr">${esc(q.said)}</b></div></div><p class="hint">${t("youSay")}</p>` : ""}<p class="ask">${esc(L(q.m))}</p><div id="shown"></div>`, `<div class="foot"><button class="btn" id="reveal">${t("reveal")}</button></div>`);
+  if (q.said) Sound.say(q.said, S.slow);
   $("#reveal").focus({preventScroll: true});
   $("#reveal").onclick = () => {
     $("#shown").innerHTML = `<div class="flash">${say(q.tr)}<b lang="tr">${esc(q.tr)}</b></div>`;
@@ -463,11 +467,25 @@ function progressPage() {
 function morePage() {
   view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["practice", "mPractice"], ["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
 }
+/* Hands-free: every sentence twice, with a pause as long as it takes to say it. */
+let walking = 0;
+async function walk() {
+  const upTo = Math.max(1, ...COURSE.filter(d => partsDone(d.n).length).map(d => d.n)), me = ++walking, wait = ms => new Promise(r => setTimeout(r, ms));
+  const pool = [...SAYINGS.filter(w => w.day <= upTo), ...COURSE.slice(0, upTo).flatMap(sentencesOf)].filter(x => Sound.can(x.tr) && !x.tr.includes(" / "));
+  view.innerHTML = `<div class="walk"><p class="crumb"><a href="#practice">${t("practice")}</a></p><h1>${t("walk")}</h1><div class="flash"><b lang="tr" id="wtr"></b><p id="wm"></p></div><p class="tools"><button class="btn big" id="wstop">${t("stop")}</button></p></div>`;
+  $("#wstop").onclick = route; scrollTo(0, 0);
+  const on = () => me === walking && !!$("#wtr");
+  for (let i = 0, list = shuffle(pool); on(); i = (i + 1) % list.length) {
+    const x = list[i]; $("#wtr").textContent = x.tr; $("#wm").textContent = L(x.m);
+    for (let n = 0; n < 2 && on(); n++) { await Sound.say(x.tr, S.slow); if (on()) await wait(1200 + x.tr.length * 80); }
+  }
+}
 function practicePage() {
-  view.innerHTML = `<h1>${t("practice")}</h1><section class="rule"><h2>${t("sits")}</h2><p>${t("siHelp")}</p><button class="btn" id="sits">${t("startNow")}</button></section>
+  view.innerHTML = `<h1>${t("practice")}</h1><section class="rule"><h2>${t("walk")}</h2><p>${t("walkHelp")}</p><button class="btn" id="walk">${t("startNow")}</button></section><section class="rule"><h2>${t("sits")}</h2><p>${t("siHelp")}</p><button class="btn" id="sits">${t("startNow")}</button></section>
     <section class="rule"><h2>${t("azq")}</h2><p>${t("azqHelp")}</p><button class="btn" id="azq">${t("startNow")}</button></section>
     <section class="rule"><h2>${t("stories")}</h2><p>${t("stHelp")}</p><ul class="more">${STORIES.map(s => `<li><button data-go="${s.n}-6"><b>${esc(L(s.t))}</b><span>${t("day")} ${s.n}</span></button></li>`).join("")}</ul></section>`;
   const upTo = Math.max(3, ...COURSE.filter(d => done(d.n)).map(d => d.n));
+  $("#walk").onclick = walk;
   $("#sits").onclick = () => startRun("talk", talks(COURSE.map(d => d.n).filter(n => n <= upTo), 8));
   $("#azq").onclick = () => startRun("azquiz", azQuiz());
 }
@@ -482,7 +500,7 @@ function navDraw() {
   document.documentElement.lang = S.lang ? "ru" : "en";
 }
 function route() {
-  tick(); playing = false; Sound.stop(); document.body.className = "";
+  tick(); walking++; playing = false; Sound.stop(); document.body.className = "";
   const h = location.hash.slice(1), d = /^day-(\d+)$/.exec(h), n = d && +d[1], was = here;
   here = n >= 1 && n <= COURSE.length ? h : PAGES[h] ? h : "course";
   navDraw();

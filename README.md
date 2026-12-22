@@ -10,6 +10,7 @@ and can be installed as an app that also runs offline.
   speak today, words, words, grammar, conversation, (story), final check. 453 words in all.
 - **Speak today** opens each day with three ready sentences in Turkish, the most useful first (90 in all), and two
   Azerbaijani sentences that people are likely to say to you (60 in all). Those are only to be understood.
+- **Role-play** of every conversation, and a hands-free **Listen and repeat** player for sentences already learnt.
 - **Situations**: choose a reply, then write your own. Own replies are checked against model answers and key words,
   not by a person or an AI, so grammar mistakes can pass. The model answers are always shown for comparison.
 - **10 short stories** with questions, and an **Azerbaijani quiz**.

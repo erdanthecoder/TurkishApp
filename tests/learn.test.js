@@ -94,3 +94,10 @@ test("Speak today: three sentences to say and two to understand", () => {
   }
   assert.deepEqual(L.readAz("Yaxşıyam"), ["yakhshiyam", "яхшыям"]);
 });
+test("role-play: the other person speaks first", () => {
+  for (const d of days) {
+    const l = lines(d.dialog.l), r = L.guide(d, days, 4).filter(x => x.role);
+    assert.ok(r.length >= 1 && r.length <= 3, `day ${d.n}: ${r.length}`);
+    for (const x of r) { const i = l.findIndex((y, n) => y[1] === x.tr && n && l[n - 1][1] === x.said); assert.ok(i > 0 && l[i][0] !== l[i - 1][0]); }
+  }
+});
