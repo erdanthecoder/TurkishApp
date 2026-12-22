@@ -31,3 +31,14 @@ test("phrasebook and Azerbaijani guide are complete", () => {
   for (const l of lines(AZ.words)) assert.equal(l.length, 4, l[0]);
   for (const l of [...lines(AZ.friends), ...lines(AZ.grammar)]) assert.equal(l.length, 3, l[0]);
 });
+test("every Turkish text has a clip that lies inside its pack", () => {
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+  require("../audio/index.js");
+  const list = JSON.parse(require("child_process").execFileSync("node", [path.join(root, "tools/list_audio.js")]));
+  assert.equal(Object.keys(window.AUDIO).length, list.length);
+  for (const [pack, , text] of list) {
+    const [name, at, len] = window.AUDIO[text] || assert.fail("no audio: " + text);
+    const f = path.join(root, "audio", name + ".mp3");
+    assert.equal(name, pack); assert.ok(len > 500 && at + len <= fs.statSync(f).size, text);
+  }
+});

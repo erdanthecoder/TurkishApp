@@ -60,6 +60,7 @@ def takes(items, cache, voices, asr, shard, shards):
         for v in ([voice, 1 - voice] if short else [voice]):
             plans += [(v, end, False)] if not short else [(v, "Evet, " + end, True), (v, end[0].upper() + end[1:], False), (v, "Kelime, " + end, True)]
         if not short: plans *= 3
+        if short and "--more" in sys.argv: plans = [(v, c + end, True) for c in ("Bu kelime, ", "Tekrar et, ", "Şimdi, ", "Tamam, ", "Hayır, ") for v in (0, 1)]
         for v, s, cut in plans:
             x = say(slow[v], s)
             if not len(x): continue
