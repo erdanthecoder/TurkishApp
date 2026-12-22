@@ -1,6 +1,6 @@
 const test = require("node:test"), assert = require("node:assert");
-const L = require("../js/learn.js"), {days, lines, TALKS, STORIES, AZ, PHRASES, SPEAK} = require("./load.js")();
-const say = L.setup({TALKS, STORIES, AZ, PHRASES, SPEAK});
+const L = require("../js/learn.js"), {days, lines, TALKS, STORIES, AZ, PHRASES, SPEAK, HEAR} = require("./load.js")();
+const say = L.setup({TALKS, STORIES, AZ, PHRASES, SPEAK, HEAR}, days);
 const all = L.wordsOf(days);
 
 test("answer checking", () => {
@@ -21,7 +21,7 @@ test("synonyms are accepted, unrelated words are not", () => {
 test("every day builds valid exercises", () => {
   for (const d of days) for (let i = 0; i < 100; i++) {
     const q = L.lesson(d, days);
-    assert.ok(q.length >= (d.test === 2 ? 40 : d.test ? 28 : 16), `day ${d.n}: ${q.length}`);
+    assert.ok(q.length >= (d.test === 2 ? 40 : d.test ? 28 : 14), `day ${d.n}: ${q.length}`);
     for (const x of q) {
       if (x.k === "mean") { assert.equal(x.o.filter(o => o[0] === x.a[0]).length, 1); assert.equal(new Set(x.o.map(o => o[0])).size, 4); assert.equal(new Set(x.o.map(o => o[1])).size, 4, x.o.join("/")); }
       if (x.k === "hear") { assert.ok(x.o.includes(x.a)); assert.equal(new Set(x.o).size, 4); }
@@ -31,12 +31,30 @@ test("every day builds valid exercises", () => {
     }
   }
 });
-test("spaced repetition moves forward and resets", () => {
-  const now = new Date(2026, 11, 31);
-  let c = L.grade(null, true, now); assert.deepEqual(c, {b: 1, d: "2027-01-01"});
-  c = L.grade(c, true, now); assert.deepEqual(c, {b: 2, d: "2027-01-03"});
-  assert.deepEqual(L.grade(c, false, now), {b: 0, d: "2026-12-31"});
-  assert.deepEqual(L.due({a: {b: 1, d: "2027-01-01"}, b: {b: 0, d: "2026-12-31"}}, now), ["b"]);
+test("spaced repetition stretches, shrinks and never ends", () => {
+  const now = new Date(2026, 11, 31), mid = () => 0.5;
+  let c = L.grade(null, true, now); assert.deepEqual(c, {i: 1, e: 2.5, n: 0, d: "2027-01-01"});
+  const gaps = [c.i], hard = [];
+  for (let n = 0; n < 9; n++) { c = L.grade(c, true, new Date(c.d + "T12:00"), mid); gaps.push(c.i); }
+  assert.deepEqual(gaps.slice(0, 5), [1, 4, 10, 26, 69]); assert.equal(c.i, 365); assert.equal(L.strength(c), 3);
+  // Forgotten: back soon, and from then on more often than before.
+  const lost = L.grade(c, false, now); assert.equal(lost.i, 3); assert.ok(lost.e < c.e && lost.n === 1);
+  // Remembered although it was a month late: the gap that was proved counts.
+  assert.ok(L.grade({i: 4, e: 2.5, n: 0, d: "2026-12-01"}, true, now, mid).i > 60);
+  // Cards of the first version keep their progress.
+  assert.equal(L.card({b: 4, d: "2027-01-01"}).i, 14);
+  assert.deepEqual(L.due({a: {i: 1, d: "2027-01-01"}, b: {i: 30, d: "2026-12-30"}, c: {i: 1, d: "2026-12-30"}}, now), ["c", "b"]);
+});
+test("review can ask everything it holds, with less help as time goes on", () => {
+  const keys = [...all.map(w => w.tr), ...say.map(w => w.tr), ...lines(HEAR).map(h => "az:" + h[0]), ...days.flatMap(d => [0, 2, 4].map(i => `g:${d.n}.${i}`))];
+  assert.equal(new Set(keys).size, 453 + 90 + 60 + 90);
+  for (const k of keys) for (const i of [1, 4, 30]) for (let n = 0; n < 4; n++) {
+    const q = L.ask(k, {i, d: "2027-01-01"}); assert.equal(q.key, k);
+    if (q.o) { const a = JSON.stringify(q.a); assert.equal(q.o.filter(o => JSON.stringify(o) === a).length, 1, k); }
+    if (i === 30) assert.ok({w: ["type", "cloze"], s: ["speak"], a: ["azcatch"], g: ["gap"]}[k.startsWith("az:") ? "a" : k.startsWith("g:") ? "g" : all.some(w => w.tr === k) ? "w" : "s"].includes(q.k), k + q.k);
+    if (q.k === "cloze") { assert.ok(!L.norm(q.s).split(" ").includes(L.norm(q.a))); assert.equal(L.norm(q.s.replace("___", q.a)), L.norm(q.full)); }
+  }
+  assert.equal(L.ask("not a card", {i: 1}), null);
 });
 test("guided parts teach every word and rule before asking about it", () => {
   for (const d of days) {
@@ -47,8 +65,7 @@ test("guided parts teach every word and rule before asking about it", () => {
       assert.ok(g.some(x => !L.CARDS.includes(x.k)) && L.CARDS.includes(g[0].k));
       for (const x of g) {
         if (x.k === "word") seen.add(x.tr);
-        if (p < 3 && ["mean", "hear", "type"].includes(x.k)) assert.ok(seen.has(x.tr));
-        if (x.k === "pair") for (const l of [0, 1]) assert.equal(new Set(x.o.map(m => m[l])).size, x.o.length, `day ${d.n}: ${x.o}`);
+        if (p < 3 && ["mean", "hear", "type"].includes(x.k)) assert.ok(seen.has(x.tr) || (p === 2 && x.k === "type" && d.words.includes(x.tr)));
         if (p > 2 && (x.k === "mean" || x.k === "catch")) for (const l of [0, 1]) assert.equal(new Set(x.o.map(m => m[l])).size, 3);
       }
     }
@@ -67,13 +84,13 @@ test("stories and the Azerbaijani quiz build valid questions", () => {
   for (const s of STORIES) { const g = L.guide(days[s.n - 1], days, 6); assert.equal(g.filter(x => x.k === "read").length, 3); for (const x of g) if (x.o && x.k !== "order") assert.equal(new Set(x.o.map(String)).size, 3); }
   for (let i = 0; i < 200; i++) { const q = L.azQuiz(); assert.equal(q.length, 12); for (const x of q) { assert.equal(new Set(x.o.map(String)).size, 3, JSON.stringify(x)); assert.ok(x.o.map(String).includes(String(x.a))); } }
 });
-test("Speak today: three different sentences a day in both languages", () => {
+test("Speak today: three sentences to say and two to understand", () => {
   assert.equal(say.length, 90); assert.equal(new Set(say.map(x => x.tr)).size, 90);
   for (const d of days) {
     assert.equal(say.filter(x => x.day === d.n).length, 3); assert.equal(L.steps(d.n)[0], 7);
     const g = L.guide(d, days, 7);
     for (const x of g) if (x.o) for (const l of [0, 1]) assert.equal(new Set(x.o.map(m => m[l])).size, 3);
-    assert.equal(g.filter(x => x.k === "speakaz").length >= 3, true);
+    assert.ok(g.filter(x => x.k === "speak").length >= 3); assert.ok(g.filter(x => x.k === "azcatch").length >= 2); assert.equal(g.filter(x => x.heard).length, 2);
   }
   assert.deepEqual(L.readAz("Yaxşıyam"), ["yakhshiyam", "яхшыям"]);
 });

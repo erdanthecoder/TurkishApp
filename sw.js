@@ -1,9 +1,9 @@
 /* Offline support: the app and all audio are stored on first visit, then refreshed in the background. */
-const CACHE = "turkce30-v4";
+const CACHE = "turkce30-v5";
 const CORE = ["./", "index.html", "css/style.css", "js/verbs.js", "js/learn.js", "js/sound.js", "js/app.js", "audio/index.js", "manifest.webmanifest",
   "icons/icon-192.png", "fonts/onest-latin.woff2", "fonts/onest-latin-ext.woff2", "fonts/onest-cyrillic.woff2",
   ...["week1", "week2", "week3", "week4", "week5", "extra", "practice"].map(f => `data/${f}.js`)];
-const AUDIO = [...Array(30)].map((_, i) => `audio/d${String(i + 1).padStart(2, "0")}.mp3`).concat("audio/phrases.mp3");
+const AUDIO = [...Array(30)].map((_, i) => `audio/d${String(i + 1).padStart(2, "0")}.mp3`).concat("audio/phrases.mp3", "audio/az.mp3");
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("turkce30-") && k !== CACHE) await caches.delete(k);

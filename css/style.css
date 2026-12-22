@@ -119,3 +119,9 @@ code{font:inherit;font-weight:700;color:var(--red);margin-right:8px}
 .flash b.azb{color:var(--turq)}.flash.two{padding:0}.flash.two b{font-size:clamp(26px,7vw,38px);margin:8px 0 14px}.flash.two p{font-size:24px;font-weight:650;margin-bottom:22px}.flash.two .ear{width:60px;height:60px;display:grid;margin:8px auto}.flash.two .ear svg{width:30px}.flash.two small{display:block}
 .path li{font-size:17px}.path button{line-height:1.25}
 @media (max-width:389px){#nav a{font-size:14.5px;padding-inline:7px}#nav{margin-inline:-7px}}
+button.az{border:0;background:none;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.flash button.az{max-width:none;padding:0 4px}
+.daygoal{max-width:420px;margin:14px 0 18px}.daygoal p{margin:6px 0 0;color:var(--dim)}
+.pace{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:20px 0;color:var(--dim)}.pace .tabs{margin:0}.pace small{flex-basis:100%;font-size:15px}
+.mission{border-top:2px solid var(--turq);padding-top:14px;margin:24px 0 0}.mission h2{margin-top:0}.line2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:19px}.line2 span{color:var(--dim)}
+.sample{color:var(--dim);font-size:17px}.sample i{font-style:normal;color:var(--ink)}.flash .sample{display:flex;align-items:center;gap:12px;text-align:left;background:var(--soft);border-radius:12px;padding:10px 14px;margin:18px auto;max-width:440px}.flash .sample span{display:block}.flash .sample .ear{width:44px;height:44px;flex:none;margin:0;display:grid}.flash .sample .ear svg{width:22px}
+.mem li{grid-template-columns:minmax(120px,210px) 1fr 40px}.bars.mem span:first-child{background:none;height:auto;overflow:visible;line-height:1.3}

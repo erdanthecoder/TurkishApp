@@ -46,10 +46,10 @@ const qOrder = s => ({k: "order", day: s.day, a: s.tr, m: s.m, o: shuffle(s.tr.r
 function lesson(day, days) {
   const own = days.filter(d => d.n === day.n), past = day.test === 2 ? days.filter(d => d.n < day.n) : days.filter(d => d.n < day.n && d.n >= day.n - 6);
   const upTo = wordsOf(days.filter(d => d.n <= Math.max(day.n, 2)));
-  const gaps = lines(day.quiz).map(l => qGap(l, day.n));
+  const gaps = lines(day.quiz).filter((l, i) => day.test || !asked(l, i)).map(l => qGap(l, day.n));
   const src = day.test ? [...past, ...own] : own;
   const w = shuffle(wordsOf(src)), s = shuffle(src.flatMap(sentencesOf).filter(orderable));
-  const n = day.test === 2 ? {gap: 14, mean: 2, hear: 4, type: 9, order: 5} : day.test ? {gap: 9, mean: 2, hear: 3, type: 7, order: 4} : {gap: 0, mean: 3, hear: 2, type: 5, order: 3};
+  const n = day.test === 2 ? {gap: 14, mean: 2, hear: 4, type: 9, order: 5} : day.test ? {gap: 9, mean: 2, hear: 3, type: 7, order: 4} : {gap: 0, mean: 2, hear: 2, type: 6, order: 3};
   if (day.test) gaps.push(...pick(past.flatMap(d => lines(d.quiz).map(l => qGap(l, d.n))), n.gap));
   const take = k => w.splice(0, k);
   return [...take(n.mean).map(x => qMean(x, upTo)), ...take(n.hear).map(x => qHear(x, upTo)), ...shuffle(gaps), ...s.slice(0, n.order).map(qOrder), ...take(n.type).map(qType)];
@@ -59,15 +59,47 @@ function lesson(day, days) {
    Parts 1 to 4 mix teaching cards (word, rule, table, ex, chat, note) with questions about what was just shown. */
 const PARTS = 5, CARDS = ["word", "rule", "table", "ex", "chat", "note", "story"];
 /* Practice data (data/practice.js, data/extra.js) is handed over once. */
-let X = {TALKS: "", STORIES: [], AZ: {words: "", friends: ""}, PHRASES: [], SPEAK: ""}, SAY = [];
-/* SAY: the "Speak today" sentences as word objects, so that review can use them too. */
-const setup = x => {
+let X = {TALKS: "", STORIES: [], AZ: {words: "", friends: ""}, PHRASES: [], SPEAK: "", HEAR: ""}, SAY = [], HEARD = [], ITEMS = {}, WORDS = [], SENT = [];
+/* SAY: the sentences to speak. HEARD: Azerbaijani sentences to understand. ITEMS: everything review can ask, by card key:
+   a Turkish word or sentence, "az:" + an Azerbaijani sentence, "g:day.number" for a grammar question. */
+const setup = (x, days = []) => {
   X = x;
   const by = Object.fromEntries(X.PHRASES.flatMap(s => lines(s.l)).map(l => [l[0], l]));
   SAY = lines(X.SPEAK).flatMap((d, i) => d.map(tr => { const l = by[tr]; return {tr, m: [l[1], l[2]], az: l[3], day: i + 1, key: norm(tr), g: [[l[1]], [l[2]]]}; }));
+  HEARD = lines(X.HEAR).map(([az, tr, en, ru], i) => ({az, tr, m: [en, ru], day: Math.floor(i / 2) + 1, key: "az:" + az}));
+  WORDS = wordsOf(days); SENT = days.flatMap(sentencesOf);
+  ITEMS = Object.fromEntries([
+    ...days.flatMap(d => lines(d.quiz).map((l, i) => [`g:${d.n}.${i}`, {t: "gap", l, day: d.n}]).filter(asked)),
+    ...HEARD.map(w => [w.key, {t: "hear", w}]), ...SAY.map(w => [w.tr, {t: "say", w}]), ...WORDS.map(w => [w.tr, {t: "word", w}])]);
   return SAY;
 };
-/* Rough reading help for Azerbaijani, which has no audio here: [English, Russian]. */
+/* Every second grammar question is asked in the grammar step and kept for review, the others wait for the final check. */
+const asked = (_, i) => i % 2 === 0;
+const has = (s, key) => ` ${norm(s)} `.split(` ${key} `).length === 2;
+/* A sentence of the course that uses the word, from its own day or earlier: first the exact form, then another form of it. */
+function example(w) {
+  const pool = SENT.filter(s => s.day <= w.day && norm(s.tr) !== w.key && s.tr.length < 60 && !s.tr.includes(" / ")).reverse(), stem = w.key.replace(/m[ae]k$/, "");
+  return pool.find(s => has(s.tr, w.key)) || (stem.length > 3 ? pool.find(s => ` ${norm(s.tr)}`.includes(" " + stem)) : undefined);
+}
+/* Writing the word into a sentence. The word must stand there in its basic form. */
+function qCloze(w) {
+  const s = pick(SENT.filter(s => has(s.tr, w.key) && s.tr.split(" ").length > 2 && !s.tr.includes(" / ")), 1)[0];
+  if (!s) return null;
+  const at = lower(s.tr).search(new RegExp(`(?<![\\p{L}])${w.key}(?![\\p{L}])`, "u"));
+  return at < 0 || lower(s.tr).length !== s.tr.length ? null : {k: "cloze", day: w.day, tr: w.tr, a: w.tr, s: s.tr.slice(0, at) + "___" + s.tr.slice(at + w.key.length), m: s.m, g: w.m, full: s.tr};
+}
+/* The question for a review card. The longer an item has been known, the less help it gets. */
+function ask(key, c) {
+  const x = ITEMS[key], {i} = card(c), q = !x ? null
+    : x.t === "gap" ? qGap(x.l, x.day)
+    : x.t === "hear" ? qHeard(x.w, i >= 3)
+    : x.t === "say" ? (i < 3 ? qPhrase(x.w) : qSpeak(x.w))
+    : i < 3 ? (Math.random() < .5 ? qHear : qMean)(x.w, WORDS) : i < 7 ? {...qType(x.w), tip: 1} : Math.random() < .5 && qCloze(x.w) || qType(x.w);
+  return q && {...q, key};
+}
+/* Azerbaijani by ear: with the text at first, later only the voice. */
+const qHeard = (w, blind) => ({...qSentence(w, HEARD, blind ? "azcatch" : "azmean"), tr: undefined, s: w.az, eq: w.tr, key: w.key});
+/* Rough reading help for Azerbaijani, next to its audio: [English, Russian]. */
 const MAP = [{c: "j", ç: "ch", ş: "sh", x: "kh", q: "g", ğ: "gh", ə: "a", ı: "i", j: "zh"},
   {a: "а", b: "б", c: "дж", ç: "ч", d: "д", e: "е", ə: "я", f: "ф", g: "г", ğ: "г", h: "х", x: "х", ı: "ы", i: "и", j: "ж", k: "к", q: "г", l: "л", m: "м", n: "н", o: "о", ö: "ё", p: "п", r: "р", s: "с", ş: "ш", t: "т", u: "у", ü: "ю", v: "в", y: "й", z: "з"}];
 function readAz(s) {
@@ -75,14 +107,14 @@ function readAz(s) {
   const ru = [...a].map((c, i) => { const start = !i || !/[a-zçğıöşüə]/.test(a[i - 1]); return start && {ə: "э", e: "э", ö: "о", ü: "у"}[c] || (MAP[1][c] ?? c); }).join("");
   return [[...a].map(c => MAP[0][c] ?? c).join(""), ru.replace(/йа/g, "я").replace(/йя/g, "я").replace(/йо/g, "ё").replace(/йё/g, "ё").replace(/йу/g, "ю").replace(/йю/g, "ю").replace(/йе/g, "е")];
 }
-const qSpeak = (w, az) => ({k: az ? "speakaz" : "speak", day: w.day, tr: w.tr, az: w.az, m: w.m, a: az ? w.az : w.tr});
+const qSpeak = w => ({k: "speak", day: w.day, tr: w.tr, az: w.az, m: w.m, a: w.tr});
 const qPhrase = w => ({...qSentence(w, SAY, Math.random() < .5 ? "mean" : "catch")});
 function speakRun(n) {
-  const w = SAY.filter(x => x.day === n), out = w.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, both: 1}));
-  out.push(...shuffle(w).map(qPhrase));
-  out.push(...shuffle(w).map(x => ({...qSentence(x, SAY, "azmean"), tr: undefined, s: x.az})));
-  // Yesterday's and older sentences come back, so that they stay ready to use.
-  return [...out, ...shuffle(w).map(x => qSpeak(x)), ...shuffle(w).map(x => qSpeak(x, 1)), ...pick(SAY.filter(x => x.day < n), 2).map((x, i) => qSpeak(x, i))];
+  const w = SAY.filter(x => x.day === n), h = HEARD.filter(x => x.day === n), old = x => x.day < n;
+  return [...w.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, both: 1})), ...shuffle(w).map(qPhrase),
+    ...h.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, heard: 1})), ...shuffle(w).map(qSpeak), ...shuffle(h).map(x => qHeard(x, 1)),
+    // Older sentences come back, so that they stay ready to use.
+    ...pick(SAY.filter(old), 1).map(qSpeak), ...pick(HEARD.filter(old), 1).map(x => qHeard(x, 1))];
 }
 const story = n => X.STORIES.find(s => s.n === n);
 /* The steps of a day in order. Step 7 ("Speak today") opens the day, step 6 is the short story, before the final check. */
@@ -131,12 +163,14 @@ function guide(day, days, part) {
   const all = wordsOf(days.filter(d => d.n <= Math.max(day.n, 2))), said = sentencesOf(day), out = [];
   if (part <= 2) {
     const w = wordsOf([day]), half = Math.ceil(w.length / 2), mine = part === 1 ? w.slice(0, half) : w.slice(half);
+    // Words are asked right away, then once more from memory after others came in between.
+    let last = part === 2 ? pick(w.slice(0, half), 2) : [];
     for (const b of split(mine, 4)) {
-      out.push(...b.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az})));
-      out.push({k: "pair", day: day.n, w: b.map(x => [x.tr, x.m]), o: shuffle(b.map(x => x.m))});
-      out.push(...shuffle(b).map((x, i) => i % 2 ? qHear(x, all) : qMean(x, all)));
+      out.push(...b.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, ex: example(x)})));
+      out.push(...shuffle(b).map((x, i) => i % 2 ? qHear(x, all) : qMean(x, all)), ...last.map(x => ({...qType(x), tip: 1})));
+      last = pick(b, 2);
     }
-    out.push(...pick(mine, 3).map(x => ({...qType(x), tip: 1})));
+    out.push(...shuffle([...last, ...pick(mine.filter(x => !last.includes(x)), 2)]).map(x => ({...qType(x), tip: 1})));
   }
   if (part === 3) {
     for (const g of day.grammar) {
@@ -149,7 +183,7 @@ function guide(day, days, part) {
       out.push(qSentence(a, said, "mean"));
       if (ord.length) out.push(qOrder(ord[0])); else if (b) out.push(qSentence(b, said, "catch"));
     }
-    out.push(...lines(day.quiz).map(l => qGap(l, day.n)));
+    out.push(...lines(day.quiz).map((l, i) => ({...qGap(l, day.n), key: `g:${day.n}.${i}`})).filter(asked));
   }
   if (part === 4) {
     const l = lines(day.dialog.l).map(([who, tr, en, ru]) => ({who, tr, m: [en, ru], day: day.n}));
@@ -162,16 +196,31 @@ function guide(day, days, part) {
   return part === 5 ? lesson(day, days) : out;
 }
 
-/* Spaced repetition. Card: {b: box, d: "YYYY-MM-DD" when due} */
-const GAP = [0, 1, 3, 7, 14, 30, 60];
+/* Spaced repetition. Card: {i: days until the next look, e: how fast that grows, n: times forgotten, d: "YYYY-MM-DD" when due}.
+   Right answers stretch the gap: 1 day, 4 days, then e times longer each time, up to a year.
+   Items that are forgotten often get a smaller e, so they return more often than easy ones. */
+const GAP = [0, 1, 3, 7, 14, 30, 60], YEAR = 365;
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const plus = (now, n) => { const d = new Date(now); d.setDate(d.getDate() + n); return iso(d); };
-function grade(card, right, now = new Date()) {
-  const b = right ? Math.min((card ? card.b : 0) + 1, GAP.length - 1) : 0;
-  return {b, d: plus(now, GAP[b])};
+const daysTo = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
+/* Cards from the first version only had a box number b. */
+const card = c => ({i: c.i ?? GAP[c.b] ?? 0, e: c.e ?? 2.5, n: c.n ?? 0, d: c.d});
+function grade(old, right, now = new Date(), rnd = Math.random) {
+  if (!old) return {i: right ? 1 : 0, e: 2.5, n: 0, d: plus(now, right ? 1 : 0)};
+  const c = card(old);
+  if (!right) { const i = c.i >= 20 ? 3 : 1; return {i, e: Math.max(1.4, +(c.e - 0.2).toFixed(2)), n: c.n + 1, d: plus(now, i)}; }
+  // An item remembered long after its date has proved a longer gap.
+  const kept = c.i + Math.max(0, daysTo(c.d, iso(now)));
+  let i = kept < 1 ? 1 : kept < 4 ? 4 : kept * c.e;
+  if (i > 4) i *= 0.92 + rnd() * 0.16; // spreads out words that were learnt on the same day
+  i = Math.min(YEAR, Math.round(i));
+  return {i, e: Math.min(3, +(c.e + 0.05).toFixed(2)), n: c.n, d: plus(now, i)};
 }
-const due = (cards, now = new Date()) => { const t = iso(now); return Object.keys(cards).filter(k => cards[k].d <= t).sort((a, b) => cards[a].d < cards[b].d ? -1 : 1); };
+/* Most at risk first: how late an item is compared with its gap. */
+const due = (cards, now = new Date()) => { const t = iso(now), late = k => { const c = card(cards[k]); return (daysTo(c.d, t) + 1) / (c.i + 1); }; return Object.keys(cards).filter(k => cards[k].d <= t).sort((a, b) => late(b) - late(a)); };
+/* 0 new, 1 settling (a week), 2 firm (a month), 3 long-term (four months and more) */
+const strength = c => { const i = card(c).i; return i < 7 ? 0 : i < 30 ? 1 : i < 120 ? 2 : 3; };
 
-const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, qSpeak, qPhrase, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, due, iso};
+const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Learn = api;
 })(typeof window !== "undefined" ? window : globalThis);

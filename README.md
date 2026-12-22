@@ -8,16 +8,21 @@ and can be installed as an app that also runs offline.
 
 - **30 guided lessons** of short steps, one thing per screen, with questions right after each new thing:
   speak today, words, words, grammar, conversation, (story), final check. 453 words in all.
-- **Speak today** opens each day with three ready sentences in Turkish and Azerbaijani, the most useful first (90 in all).
-  Azerbaijani has no audio, so a rough reading hint is shown in Latin or Cyrillic letters.
+- **Speak today** opens each day with three ready sentences in Turkish, the most useful first (90 in all), and two
+  Azerbaijani sentences that people are likely to say to you (60 in all). Those are only to be understood.
 - **Situations**: choose a reply, then write your own. Own replies are checked against model answers and key words,
   not by a person or an AI, so grammar mistakes can pass. The model answers are always shown for comparison.
 - **10 short stories** with questions, and an **Azerbaijani quiz**.
   Tests on days 7, 14, 21 and 28, and a 40-question exam on day 30. A day counts as finished at 80%.
-- **Review** with spaced repetition: words and sentences come back after 1, 3, 7, 14, 30 and 60 days.
+- **Review** with adaptive spaced repetition for words, sentences, grammar and Azerbaijani listening. The gap grows from
+  1 day to 4 days and then about 2.5 times longer each time, up to a year. Forgotten items return sooner and more often.
+  Questions get harder with age: choose, then write with a hint, then write or say it from memory.
+- **A daily goal** of 15 or 30 minutes. Review comes first, is limited per day (40 or 80 questions), and the app says when
+  to stop. In a simulation (85 to 92% remembered) the 30 lessons took 31 to 36 days at 30 minutes and 78 to 95 at 15.
 - **Tenses**: ten tenses with a conjugator for any regular verb, and a writing drill.
 - **Words** (searchable), **Phrases** for daily life, and a Turkish to **Azerbaijani** guide with false friends.
-- **Audio** for every word, example, dialogue and phrase (two computer voices).
+- **Audio** for every word, example, dialogue and phrase (two computer voices). Azerbaijani is spoken by the same Turkish
+  voices from Azerbaijani phonemes, so it has an accent. No native speaker has checked it.
 
 Progress is stored in the browser only. The Progress page gives a code to move it to another device.
 
@@ -37,7 +42,7 @@ To install: on Android or a computer choose "Install app" in Chrome or Edge; on 
 | --- | --- |
 | `data/week1.js` to `week5.js` | The lessons. The line format is explained at the top of `week1.js`. |
 | `data/extra.js` | Phrasebook, tense guide, Azerbaijani guide |
-| `data/practice.js` | Situations and stories |
+| `data/practice.js` | Situations, stories, Azerbaijani sentences to understand |
 | `js/verbs.js` | Verb conjugator |
 | `js/learn.js` | Answer checking, exercise building, spaced repetition |
 | `js/sound.js`, `js/app.js` | Audio player, pages |

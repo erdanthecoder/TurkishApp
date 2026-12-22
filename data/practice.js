@@ -187,3 +187,68 @@ Ne zaman taşındı?|bir yıl önce|dün|on yıl önce|When did he or she move?|
 Günde ne kadar çalıştı?|yarım saat|üç saat|on dakika|How long did he or she study a day?|Сколько занимались в день?
 Neden Azerbaycancayı kolay öğrendi?|çünkü Türkçe biliyordu|çünkü çok gençti|çünkü öğretmendi|Why was Azerbaijani easy?|Почему азербайджанский дался легко?`}
 ];
+
+/* "They might say": two Azerbaijani sentences a day that people say to you, the most likely first.
+   Azerbaijani|the same in Turkish|English|Russian */
+window.HEAR = `
+Salam, buyurun.|Merhaba, buyurun.|Hello, how can I help you?|Здравствуйте, слушаю вас.
+Nə lazımdır?|Ne lazım?|What do you need?|Что вам нужно?
+Kömək lazımdır?|Yardım lazım mı?|Do you need help?|Вам помочь?
+Başa düşdünüz?|Anladınız mı?|Did you understand?|Вы поняли?
+Paket lazımdır?|Poşet lazım mı?|Do you need a bag?|Пакет нужен?
+Kartla, yoxsa nağd?|Kartla mı, nakit mi?|By card or in cash?|Картой или наличными?
+Adınız nədir?|Adınız ne?|What is your name?|Как вас зовут?
+Azərbaycanca bilirsiniz?|Azerice biliyor musunuz?|Do you speak Azerbaijani?|Вы говорите по-азербайджански?
+Beş manat əlli qəpik.|Beş manat elli kapik.|Five manats fifty.|Пять манатов пятьдесят гяпиков.
+Başqa nə istəyirsiniz?|Başka ne istiyorsunuz?|What else would you like?|Что ещё желаете?
+Bir dəqiqə gözləyin.|Bir dakika bekleyin.|Wait a minute.|Подождите минуту.
+İndi gəlirəm.|Şimdi geliyorum.|I'm coming now.|Сейчас приду.
+Ehtiyatlı olun!|Dikkatli olun!|Be careful!|Осторожно!
+Nə baş verib?|Ne oldu?|What has happened?|Что случилось?
+Hara gedirsiniz?|Nereye gidiyorsunuz?|Where are you going?|Куда вы едете?
+Düz gedin, sonra sağa dönün.|Düz gidin, sonra sağa dönün.|Go straight, then turn right.|Идите прямо, потом направо.
+Nə vaxt gəlmisiniz?|Ne zaman geldiniz?|When did you come here?|Когда вы приехали?
+Burada işləyirsiniz?|Burada mı çalışıyorsunuz?|Do you work here?|Вы здесь работаете?
+Qalığı götürün.|Para üstünü alın.|Take your change.|Возьмите сдачу.
+Pulunuz çatmır.|Paranız yetmiyor.|You don't have enough money.|Вам не хватает денег.
+Bu gün bağlıdır.|Bugün kapalı.|It's closed today.|Сегодня закрыто.
+Saat doqquzda açılır.|Saat dokuzda açılıyor.|It opens at nine.|Открывается в девять.
+Haranız ağrıyır?|Nereniz ağrıyor?|Where does it hurt?|Где у вас болит?
+Bu dərmanı gündə iki dəfə için.|Bu ilacı günde iki kez için.|Take this medicine twice a day.|Пейте это лекарство два раза в день.
+Keçin, əyləşin.|Geçin, oturun.|Come in, have a seat.|Проходите, садитесь.
+Çay içərsiniz?|Çay içer misiniz?|Would you like tea?|Чай будете?
+Narahat olmayın.|Merak etmeyin.|Don't worry.|Не волнуйтесь.
+Avtobus bu dayanacaqda saxlamır.|Otobüs bu durakta durmuyor.|The bus doesn't stop at this stop.|Автобус на этой остановке не останавливается.
+Bu daha ucuzdur.|Bu daha ucuz.|This one is cheaper.|Это дешевле.
+Təzədir, bu gün gəlib.|Taze, bugün geldi.|It's fresh, it came in today.|Свежее, сегодня привезли.
+Nömrənizi yazın.|Numaranızı yazın.|Write down your number.|Напишите ваш номер.
+Sizə zəng edəcəyəm.|Sizi arayacağım.|I will phone you.|Я вам позвоню.
+Çox sağ olun!|Çok teşekkürler!|Thank you very much!|Большое спасибо!
+Dəyməz.|Bir şey değil.|You're welcome.|Не за что.
+Nə sifariş edirsiniz?|Ne sipariş ediyorsunuz?|What are you ordering?|Что будете заказывать?
+Acı istəyirsiniz?|Acı ister misiniz?|Do you want it spicy?|Хотите острое?
+Qızdırması var?|Ateşi var mı?|Does he or she have a fever?|У него или у неё температура?
+Həkim indi gələcək.|Doktor şimdi gelecek.|The doctor will come now.|Врач сейчас придёт.
+Bunun içində ət yoxdur.|Bunun içinde et yok.|There is no meat in this.|В этом нет мяса.
+Dadına baxın.|Tadına bakın.|Taste it.|Попробуйте.
+Türkcəniz çox yaxşıdır.|Türkçeniz çok iyi.|Your Turkish is very good.|У вас очень хороший турецкий.
+Bizdə belə deyirlər.|Bizde böyle derler.|That's how we say it here.|У нас так говорят.
+Sənədlərinizi göstərin.|Belgelerinizi gösterin.|Show your documents.|Покажите ваши документы.
+Bura imza atın.|Buraya imza atın.|Sign here.|Распишитесь здесь.
+Usta sabah gələcək.|Usta yarın gelecek.|The repairman will come tomorrow.|Мастер придёт завтра.
+İşıq nə vaxt gələcək?|Elektrik ne zaman gelecek?|When will the electricity come back?|Когда дадут свет?
+Mənzil üçüncü mərtəbədədir.|Daire üçüncü katta.|The flat is on the third floor.|Квартира на третьем этаже.
+Kirayə ayda altı yüz manatdır.|Kira ayda altı yüz manat.|The rent is six hundred manats a month.|Аренда шестьсот манатов в месяц.
+Çeki gətirmisiniz?|Fişi getirdiniz mi?|Have you brought the receipt?|Вы принесли чек?
+Ölçünüz neçədir?|Bedeniniz kaç?|What is your size?|Какой у вас размер?
+Burada düşürsünüz?|Burada mı iniyorsunuz?|Are you getting off here?|Вы здесь выходите?
+Növbəti dayanacaqda düşün.|Bir sonraki durakta inin.|Get off at the next stop.|Выходите на следующей остановке.
+Harada itirmisiniz?|Nerede kaybettiniz?|Where did you lose it?|Где вы это потеряли?
+Polisə zəng edin.|Polisi arayın.|Phone the police.|Позвоните в полицию.
+Uşağın neçə yaşı var?|Çocuk kaç yaşında?|How old is the child?|Сколько лет ребёнку?
+Növbə sizindir.|Sıra sizde.|It's your turn.|Ваша очередь.
+Səsim gəlir?|Sesim geliyor mu?|Can you hear me?|Меня слышно?
+Sonra danışarıq.|Sonra konuşuruz.|We'll talk later.|Поговорим потом.
+Yenə gəlin!|Yine gelin!|Come again!|Приходите ещё!
+Uğurlar!|Başarılar!|Good luck!|Удачи!
+`;
