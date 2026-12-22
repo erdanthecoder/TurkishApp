@@ -75,11 +75,14 @@ def takes(items, cache, voices, asr, shard, shards):
     say = lambda t, s: np.array(t.generate(s).samples, np.float32)
     for _, voice, text in items[shard::shards]:
         f = path(cache, voice, text)
-        if os.path.exists(f): continue
+        old = np.load(f) if os.path.exists(f) else None
+        weak = "--more" in sys.argv and text.startswith("az:") and old is not None and old["q"] < 0.6
+        if old is not None and not weak: continue
         if text.startswith("az:"):
             t = re.sub(r" / |, ?(?=[^ ]+$)", ", ", text[3:]); t = t if t[-1] in ".?!" else t + "."
-            short, best = t.count(" ") < 1, (-1, None)
+            short, best = t.count(" ") < 1, (float(old["q"]), old["x"]) if weak else (-1, None)
             tries = [(v, h, c) for h in ((0, 1) if "x" in t.lower() else (0,)) for v in (0, 1) for c in (("Bəli, ", "") if short else ("",))]
+            if weak: tries = [(v, h, c) for c in ("", "Bu söz, ", "Yaxşı, ", "", "İndi, ") for v in (0, 1) for h in ((0, 1) if "x" in t.lower() else (0,))]
             for v, h, c in tries * (1 if short else 2):
                 x = azv[v](c + (t if c else t[0].replace("i", "İ").upper() + t[1:]), h); x = after_pause(x) if c else trim(x)
                 if x is None or len(x) < SR * 0.18: continue
@@ -109,9 +112,10 @@ def takes(items, cache, voices, asr, shard, shards):
 def pack(items, cache):
     import lameenc
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio")
-    packs, index, low = {}, {}, []
+    packs, index, low, skipped = {}, {}, [], []
     for name, voice, text in items:
         z = np.load(path(cache, voice, text)); x = z["x"]
+        if text.startswith("az:") and z["q"] < 0.5: skipped.append(text); continue  # better silent than wrong
         if z["q"] < 0.6: low.append((round(float(z["q"]), 2), text))
         x = np.concatenate([np.zeros(SR // 20, np.float32), x * (0.85 / np.abs(x).max()), np.zeros(SR // 10, np.float32)])
         e = lameenc.Encoder(); e.set_bit_rate(32); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence()
@@ -122,7 +126,7 @@ def pack(items, cache):
     with open(f"{out}/index.js", "w") as f:
         f.write("/* Built by tools/build_audio.py: text -> [pack, first byte, length]. */\nwindow.AUDIO = {\n")
         f.write(",\n".join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v) for k, v in index.items()) + "\n};\n")
-    print(len(index), "clips,", sum(map(len, packs.values())) // 1024, "KB, unclear to the recogniser:", len(low), sorted(low))
+    print(len(index), "clips,", sum(map(len, packs.values())) // 1024, "KB, unclear to the recogniser:", len(low), sorted(low), "left out:", len(skipped), skipped)
 
 if __name__ == "__main__":
     items = json.load(open(sys.argv[2]))

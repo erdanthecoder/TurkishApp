@@ -97,7 +97,7 @@ const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const cell = s => { const p = s.split("~"); return fmt(p[S.lang] ?? p[0]); };
 const ear = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const say = text => Sound.can(text) ? `<button class="ear" data-say="${esc(text)}" aria-label="${t("play")}: ${esc(text)}">${ear}</button>` : "";
-const azBtn = text => `<button class="az" lang="az" data-say="az:${esc(text)}" aria-label="${t("inAz")}: ${esc(text)}">${esc(text)}</button>`;
+const azBtn = text => !Sound.can("az:" + text) ? `<span class="az" lang="az">${esc(text)}</span>` : `<button class="az" lang="az" data-say="az:${esc(text)}" aria-label="${t("inAz")}: ${esc(text)}">${esc(text)}</button>`;
 const table = (src, cls = "") => { const [h, ...r] = lines(src); return `<div class="scroll"><table class="${cls}"><thead><tr>${h.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${x.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
 const done = n => (S.days[n]?.best ?? 0) >= PASS;
 const nextDay = () => COURSE.find(d => !done(d.n))?.n;
