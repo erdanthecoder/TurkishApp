@@ -90,3 +90,4 @@ code{font:inherit;font-weight:700;color:var(--red);margin-right:8px}
 @media(max-width:860px){.bar{flex-wrap:wrap;padding-top:8px;justify-content:space-between;row-gap:0}#nav{order:3;flex:0 0 100%;margin-inline:-11px}#nav a{padding:12px 11px 10px}html{scroll-padding-top:112px}}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.wall{order:0}th,td{padding:8px 8px}table{font-size:15px}.talk li{max-width:95%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lesson:has(.quiz) :is(h1,.goal,.steps){display:none}
