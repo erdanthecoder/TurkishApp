@@ -1,5 +1,6 @@
 const test = require("node:test"), assert = require("node:assert");
-const L = require("../js/learn.js"), {days} = require("./load.js")();
+const L = require("../js/learn.js"), {days, lines, TALKS, STORIES, AZ, PHRASES, SPEAK} = require("./load.js")();
+const say = L.setup({TALKS, STORIES, AZ, PHRASES, SPEAK});
 const all = L.wordsOf(days);
 
 test("answer checking", () => {
@@ -53,4 +54,26 @@ test("guided parts teach every word and rule before asking about it", () => {
     }
   }
   console.log("# screens per part, day 8:", [1, 2, 3, 4, 5].map(p => L.guide(days[7], days, p).length).join());
+});
+test("situations: model answers pass their own check, wrong ones don't", () => {
+  for (const d of days) {
+    const q = L.talks([d.n], 9), w = q.find(x => x.k === "write"), c = q.find(x => x.k === "reply");
+    assert.equal(q.length, 2); assert.ok(c.o.includes(c.a) && new Set(c.o).size === 3);
+    for (const m of w.a) { assert.equal(L.checkOwn(m, w), "ok"); assert.equal(L.checkOwn("şey " + m, w), "keys", m); }
+    assert.equal(L.checkOwn("bilmem ki", w), "no"); assert.equal(L.checkOwn("", w), "no");
+  }
+});
+test("stories and the Azerbaijani quiz build valid questions", () => {
+  for (const s of STORIES) { const g = L.guide(days[s.n - 1], days, 6); assert.equal(g.filter(x => x.k === "read").length, 3); for (const x of g) if (x.o && x.k !== "order") assert.equal(new Set(x.o.map(String)).size, 3); }
+  for (let i = 0; i < 200; i++) { const q = L.azQuiz(); assert.equal(q.length, 12); for (const x of q) { assert.equal(new Set(x.o.map(String)).size, 3, JSON.stringify(x)); assert.ok(x.o.map(String).includes(String(x.a))); } }
+});
+test("Speak today: three different sentences a day in both languages", () => {
+  assert.equal(say.length, 90); assert.equal(new Set(say.map(x => x.tr)).size, 90);
+  for (const d of days) {
+    assert.equal(say.filter(x => x.day === d.n).length, 3); assert.equal(L.steps(d.n)[0], 7);
+    const g = L.guide(d, days, 7);
+    for (const x of g) if (x.o) for (const l of [0, 1]) assert.equal(new Set(x.o.map(m => m[l])).size, 3);
+    assert.equal(g.filter(x => x.k === "speakaz").length >= 3, true);
+  }
+  assert.deepEqual(L.readAz("Yaxşıyam"), ["yakhshiyam", "яхшыям"]);
 });

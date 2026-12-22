@@ -57,7 +57,65 @@ function lesson(day, days) {
 
 /* A day is five short parts: 1 and 2 words, 3 grammar, 4 dialogue, 5 final check (lesson above).
    Parts 1 to 4 mix teaching cards (word, rule, table, ex, chat, note) with questions about what was just shown. */
-const PARTS = 5, CARDS = ["word", "rule", "table", "ex", "chat", "note"];
+const PARTS = 5, CARDS = ["word", "rule", "table", "ex", "chat", "note", "story"];
+/* Practice data (data/practice.js, data/extra.js) is handed over once. */
+let X = {TALKS: "", STORIES: [], AZ: {words: "", friends: ""}, PHRASES: [], SPEAK: ""}, SAY = [];
+/* SAY: the "Speak today" sentences as word objects, so that review can use them too. */
+const setup = x => {
+  X = x;
+  const by = Object.fromEntries(X.PHRASES.flatMap(s => lines(s.l)).map(l => [l[0], l]));
+  SAY = lines(X.SPEAK).flatMap((d, i) => d.map(tr => { const l = by[tr]; return {tr, m: [l[1], l[2]], az: l[3], day: i + 1, key: norm(tr), g: [[l[1]], [l[2]]]}; }));
+  return SAY;
+};
+/* Rough reading help for Azerbaijani, which has no audio here: [English, Russian]. */
+const MAP = [{c: "j", ç: "ch", ş: "sh", x: "kh", q: "g", ğ: "gh", ə: "a", ı: "i", j: "zh"},
+  {a: "а", b: "б", c: "дж", ç: "ч", d: "д", e: "е", ə: "я", f: "ф", g: "г", ğ: "г", h: "х", x: "х", ı: "ы", i: "и", j: "ж", k: "к", q: "г", l: "л", m: "м", n: "н", o: "о", ö: "ё", p: "п", r: "р", s: "с", ş: "ш", t: "т", u: "у", ü: "ю", v: "в", y: "й", z: "з"}];
+function readAz(s) {
+  const a = lower(s);
+  const ru = [...a].map((c, i) => { const start = !i || !/[a-zçğıöşüə]/.test(a[i - 1]); return start && {ə: "э", e: "э", ö: "о", ü: "у"}[c] || (MAP[1][c] ?? c); }).join("");
+  return [[...a].map(c => MAP[0][c] ?? c).join(""), ru.replace(/йа/g, "я").replace(/йя/g, "я").replace(/йо/g, "ё").replace(/йё/g, "ё").replace(/йу/g, "ю").replace(/йю/g, "ю").replace(/йе/g, "е")];
+}
+const qSpeak = (w, az) => ({k: az ? "speakaz" : "speak", day: w.day, tr: w.tr, az: w.az, m: w.m, a: az ? w.az : w.tr});
+const qPhrase = w => ({...qSentence(w, SAY, Math.random() < .5 ? "mean" : "catch")});
+function speakRun(n) {
+  const w = SAY.filter(x => x.day === n), out = w.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, both: 1}));
+  out.push(...shuffle(w).map(qPhrase));
+  out.push(...shuffle(w).map(x => ({...qSentence(x, SAY, "azmean"), tr: undefined, s: x.az})));
+  // Yesterday's and older sentences come back, so that they stay ready to use.
+  return [...out, ...shuffle(w).map(x => qSpeak(x)), ...shuffle(w).map(x => qSpeak(x, 1)), ...pick(SAY.filter(x => x.day < n), 2).map((x, i) => qSpeak(x, i))];
+}
+const story = n => X.STORIES.find(s => s.n === n);
+/* The steps of a day in order. Step 7 ("Speak today") opens the day, step 6 is the short story, before the final check. */
+const steps = n => story(n) ? [7, 1, 2, 3, 4, 6, 5] : [7, 1, 2, 3, 4, 5];
+const qTalk = x => x[1] === "c"
+  ? {k: "reply", day: +x[0], sit: [x[2], x[3]], said: x[4], a: x[5], m: [x[6], x[7]], o: shuffle([x[5], x[8], x[9]])}
+  : {k: "write", day: +x[0], sit: [x[2], x[3]], said: x[4], a: x[5].split(" / "), m: [x[6], x[7]], keys: x[8]};
+const talks = (ns, n) => pick(lines(X.TALKS).filter(x => ns.includes(+x[0])), n).map(qTalk);
+/* "ok"/"almost" matches a model, "keys" has the key words, "no" has not. */
+function checkOwn(text, q) {
+  const r = q.a.map(m => check(text, m));
+  if (r.includes("ok")) return "ok";
+  if (r.includes("almost")) return "almost";
+  const p = plain(text);
+  return p && q.keys.split(",").every(k => k.split("~").some(a => p.includes(a))) ? "keys" : "no";
+}
+/* Azerbaijani: "to" Turkish word -> Azerbaijani, "from" Azerbaijani -> Turkish, "trap" false friend. */
+function azPairs(list, pool, n) {
+  return pick(list.filter(w => norm(w.az) !== norm(w.tr)), n).map((w, i) => {
+    const back = i % 3 === 2, f = back ? "tr" : "az", out = [w];
+    for (const x of shuffle(pool)) if (out.length < 3 && !out.some(o => norm(o.tr) === norm(x.tr) || norm(o.az) === norm(x.az) || o.m[0] === x.m[0] || o.m[1] === x.m[1])) out.push(x);
+    return {k: back ? "azfrom" : "azto", s: back ? w.az : w.tr, a: w[f], m: w.m, o: shuffle(out.map(x => x[f]))};
+  });
+}
+function azQuiz() {
+  const w = lines(X.AZ.words).map(([tr, az, en, ru]) => ({tr, az, m: [en, ru]})), f = lines(X.AZ.friends).map(([s, t, a]) => ({s: s.split(" / ").pop(), t: t.split("~"), a: a.split("~")}));
+  const trap = pick(f, 4).map(x => ({k: "aztrap", s: x.s, a: x.a, o: shuffle([x.a, x.t, pick(f.filter(y => y.a[0] !== x.a[0] && y.a[0] !== x.t[0]), 1)[0].a]), why: [`In Turkish it means: ${x.t[0]}.`, `В турецком это: ${x.t[1]}.`]}));
+  return shuffle([...azPairs(w, w, 8), ...trap]);
+}
+function storyRun(s) {
+  const l = lines(s.l).map(([tr, en, ru]) => ({tr, m: [en, ru], day: s.n})), [a] = shuffle(l), o = pick(l.filter(orderable), 1);
+  return [...split(l, 3).map(x => ({k: "story", h: s.t, l: x})), ...lines(s.q).map(q => ({k: "read", day: s.n, tr: q[0], a: q[1], o: shuffle(q.slice(1, 4)), m: [q[4], q[5]]})), qSentence(a, l, "catch"), ...o.map(qOrder)];
+}
 function split(a, max) {
   const n = Math.ceil(a.length / max), out = [];
   for (let i = 0; i < n; i++) out.push(a.slice(Math.round(i * a.length / n), Math.round((i + 1) * a.length / n)));
@@ -97,8 +155,10 @@ function guide(day, days, part) {
     const l = lines(day.dialog.l).map(([who, tr, en, ru]) => ({who, tr, m: [en, ru], day: day.n}));
     const [a, b, c] = shuffle(l);
     out.push({k: "chat", h: day.dialog.t, l}, qSentence(a, l, "mean"), qSentence(b, l, "catch"), qSentence(c, l, "catch"));
-    out.push(...pick(l.filter(orderable), 2).map(qOrder), {k: "note", p: day.az});
+    out.push(...pick(l.filter(orderable), 1).map(qOrder), ...lines(X.TALKS).filter(x => +x[0] === day.n).map(qTalk), {k: "note", p: day.az}, ...azPairs(wordsOf([day]), all, 2));
   }
+  if (part === 7) return speakRun(day.n);
+  if (part === 6) return storyRun(story(day.n));
   return part === 5 ? lesson(day, days) : out;
 }
 
@@ -112,6 +172,6 @@ function grade(card, right, now = new Date()) {
 }
 const due = (cards, now = new Date()) => { const t = iso(now); return Object.keys(cards).filter(k => cards[k].d <= t).sort((a, b) => cards[a].d < cards[b].d ? -1 : 1); };
 
-const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, PARTS, CARDS, qMean, qHear, qType, grade, due, iso};
+const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, qSpeak, qPhrase, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, due, iso};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Learn = api;
 })(typeof window !== "undefined" ? window : globalThis);

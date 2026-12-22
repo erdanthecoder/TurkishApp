@@ -1,8 +1,9 @@
 /* Pages and exercises. Views are addressed by the hash: #course #day-5 #review #tenses #words #phrases #azerbaijani #progress */
 {
-const {lines, norm, check, shuffle, pick, wordsOf, synonym, guide, PARTS, CARDS, qMean, qHear, qType, grade, due, iso} = Learn;
+const {lines, norm, check, shuffle, pick, wordsOf, synonym, guide, setup, readAz, qSpeak, qPhrase, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, due, iso} = Learn;
+const SAYINGS = setup({TALKS, STORIES, AZ, PHRASES, SPEAK});
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const view = $("#view"), WORDS = wordsOf(COURSE), BY = Object.fromEntries(WORDS.map(w => [w.tr, w]));
+const view = $("#view"), WORDS = wordsOf(COURSE), BY = Object.fromEntries([...SAYINGS, ...WORDS].map(w => [w.tr, w])), PHRASE = new Set(SAYINGS.map(w => w.tr));
 const PASS = 80, KEY = "turkce30";
 
 /* ---------- saved state (this browser only) ---------- */
@@ -16,7 +17,14 @@ const studied = () => { const t = iso(new Date()); if (S.dates[S.dates.length - 
 const UI = {
   course: ["Learn", "Учиться"], more: ["More", "Ещё"], review: ["Review", "Повторение"], tenses: ["Tenses", "Времена"], words: ["Words", "Слова"],
   phrases: ["Phrases", "Фразы"], azerbaijani: ["Azerbaijani", "Азербайджанский"], progress: ["Progress", "Прогресс"],
-  p1: ["New words, part 1", "Новые слова, часть 1"], p2: ["New words, part 2", "Новые слова, часть 2"], p3: ["Grammar step", "Шаг грамматики"], p4: ["Conversation", "Разговор"], p5: ["Final check", "Проверка"],
+  p1: ["New words, part 1", "Новые слова, часть 1"], p2: ["New words, part 2", "Новые слова, часть 2"], p3: ["Grammar step", "Шаг грамматики"], p4: ["Conversation", "Разговор"], p5: ["Final check", "Проверка"], p6: ["Short story", "Короткий рассказ"], p7: ["Speak today: Turkish + Azerbaijani", "Говорим сегодня: турецкий + азербайджанский"],
+  qspeak: ["Say it aloud in Turkish", "Скажите вслух по-турецки"], qspeakaz: ["Say it aloud in Azerbaijani", "Скажите вслух по-азербайджански"], qazmean: ["You hear this in Azerbaijan. What does it mean?", "Вы слышите это в Азербайджане. Что это значит?"],
+  cboth: ["Say it aloud in both languages", "Скажите вслух на обоих языках"], reads: ["read:", "читается:"], reveal: ["Show the answer", "Показать ответ"], said: ["I said it", "Я сказал(а)"], notyet: ["Not yet", "Пока нет"], first1: ["First, wake up your memory:", "Сначала освежите память:"], warm: ["Review", "Повторить"], thenLesson: ["Go straight to the lesson", "Сразу к уроку"],
+  qreply: ["What do you answer?", "Что вы ответите?"], qwrite: ["Write your own reply in Turkish", "Напишите свой ответ по-турецки"], qread: ["What does the story say?", "Что было в рассказе?"], cstory: ["Listen and read. Then show the meanings", "Слушайте и читайте. Потом откройте перевод"],
+  qazto: ["How do they say it in Azerbaijan?", "Как это говорят в Азербайджане?"], qazfrom: ["You hear this in Azerbaijan. What is it in Turkish?", "Вы слышите это в Азербайджане. Как это по-турецки?"], qaztrap: ["You hear this in Azerbaijan. What does it mean there?", "Вы слышите это в Азербайджане. Что это там значит?"],
+  keys: ["Good, the important words are there. Compare your sentence with this:", "Хорошо, главные слова есть. Сравните своё предложение с этим:"], models: ["You could say:", "Можно сказать так:"], yours: ["You wrote:", "Вы написали:"], model: ["Show me an answer", "Показать ответ"], enough: ["One short sentence is enough.", "Достаточно одного короткого предложения."],
+  practice: ["Practice", "Практика"], mPractice: ["Stories, situations and an Azerbaijani quiz", "Рассказы, ситуации и тест по азербайджанскому"], stories: ["Short stories", "Короткие рассказы"], stHelp: ["Each one uses words and grammar up to its day.", "В каждом слова и грамматика до указанного дня."],
+  sits: ["Situations", "Ситуации"], siHelp: ["8 real-life moments: choose a reply or write your own.", "8 ситуаций из жизни: выберите ответ или напишите свой."], azq: ["Azerbaijani quiz", "Тест по азербайджанскому"], azqHelp: ["12 questions on the everyday words that differ and the words that trick you.", "12 вопросов о бытовых словах, которые отличаются, и о словах-ловушках."],
   today: ["Your steps for today", "Ваши шаги на сегодня"], go: ["Continue", "Продолжить"], startNow: ["Start", "Начать"], partOf: ["Step", "Шаг"],
   partDone: ["Step finished!", "Шаг пройден!"], partNext: ["Next:", "Дальше:"], pause: ["Take a break", "Сделать перерыв"], replay: ["Repeat this step", "Повторить шаг"],
   todayDone: ["Today's lesson is finished. You can rest, or start the next one.", "Сегодняшний урок пройден. Можно отдохнуть или начать следующий."],
@@ -77,10 +85,10 @@ const nextDay = () => COURSE.find(d => !done(d.n))?.n;
 function note(text) { const n = $("#note"); n.textContent = text; n.className = "on"; clearTimeout(note.t); note.t = setTimeout(() => n.className = "", 2600); }
 
 /* ---------- the path of five parts ---------- */
-const partsDone = n => done(n) ? [1, 2, 3, 4, 5] : S.parts[n] || [];
-const nextPart = n => [1, 2, 3, 4, 5].find(p => !partsDone(n).includes(p)) || 1;
-const path = n => `<ol class="path">${[1, 2, 3, 4, 5].map(p => { const ok = partsDone(n).includes(p); return `<li class="${ok ? "ok" : p === nextPart(n) ? "at" : ""}"><button data-go="${n}-${p}"><i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>' : p}</i>${t("p" + p)}</button></li>`; }).join("")}</ol>`;
-const goBtn = n => { const fresh = !partsDone(n).length && !S.run?.id.startsWith(`day-${n}`); return `<button class="btn big" data-go="${n}-${nextPart(n)}">${t(fresh ? "startNow" : "go")}</button>`; };
+const partsDone = n => done(n) ? steps(n) : S.parts[n] || [];
+const nextPart = n => steps(n).find(p => !partsDone(n).includes(p)) || steps(n)[0];
+const path = n => `<ol class="path">${steps(n).map((p, i) => { const ok = partsDone(n).includes(p); return `<li class="${ok ? "ok" : p === nextPart(n) ? "at" : ""}"><button data-go="${n}-${p}"><i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>' : i + 1}</i>${t("p" + p)}</button></li>`; }).join("")}</ol>`;
+const goBtn = n => { const fresh = !partsDone(n).length && !new RegExp(`^day-${n}(-|$)`).test(S.run?.id); return `<button class="btn big" data-go="${n}-${nextPart(n)}">${t(fresh ? "startNow" : "go")}</button>`; };
 function openPart(n, p) {
   const id = p === PARTS ? `day-${n}` : `day-${n}-p${p}`;
   if (here !== `day-${n}`) { history.replaceState(null, "", `#day-${n}`); here = `day-${n}`; navDraw(); dayPage(n); }
@@ -97,11 +105,12 @@ function coursePage() {
   const n = nextDay(), d = due(S.cards).length, finished = COURSE.filter(x => done(x.n)).length;
   const T = iso(new Date()), rested = Object.values(S.days).some(x => x.best >= PASS && x.date === T) && n && !(S.parts[n] || []).length;
   view.innerHTML = `<section class="hero"><div class="intro"><h1>${t("h1")}</h1><p>${t(rested ? "todayDone" : "lead")}</p>
-    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>${path(n)}${goBtn(n)}` : `<p><b>${t("allDone")}</b></p>`}
-    ${d ? `<p class="rev"><a class="btn quiet" href="#review">${t("review")}: <b>${d}</b> ${t("dueNow")}</a></p>` : ""}</div>
+    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>${d ? `<p>${t("first1")}</p><p class="tools"><button class="btn big" id="warm">${t("warm")}: ${d}</button><button class="btn quiet" data-go="${n}-${nextPart(n)}">${t("thenLesson")}</button></p>${path(n)}` : path(n) + goBtn(n)}` : `<p><b>${t("allDone")}</b></p>`}
+    ${d && !n ? `<p class="rev"><a class="btn quiet" href="#review">${t("review")}: <b>${d}</b> ${t("dueNow")}</a></p>` : ""}</div>
     <div class="wall">${COURSE.map(x => `<a href="#day-${x.n}" class="tile ${done(x.n) ? "done" : ""} ${x.n === n ? "now" : ""}" aria-label="${t("day")} ${x.n}: ${esc(L(x.title))}">${TILE}<span>${x.n}</span></a>`).join("")}</div></section>
     <h2>${t("plan")}</h2><div class="plan">${[[1, 7], [8, 14], [15, 21], [22, 30]].map(([a, b], i) => `<section><h3>${t("week")} ${i + 1}</h3><ol start="${a}">${COURSE.slice(a - 1, b).map(x =>
       `<li class="${done(x.n) ? "done" : ""}"><a href="#day-${x.n}">${esc(L(x.title))}</a>${x.test ? ` <small>${t(x.test === 2 ? "exam" : "test")}</small>` : ""}${S.days[x.n] ? ` <small class="pc">${S.days[x.n].best}%</small>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>`;
+  if ($("#warm")) $("#warm").onclick = () => S.run?.id === "review" ? drawQ() : startReview(due(S.cards).filter(k => BY[k]));
 }
 
 /* ---------- lesson ---------- */
@@ -169,11 +178,13 @@ function paras(text) {
 }
 function drawCard(R, c) {
   let kind = "c" + c.k, h = "";
-  if (c.k === "word") h = `<div class="flash">${say(c.tr)}<b lang="tr">${esc(c.tr)}</b><p>${esc(L(c.m))}</p><small>${t("inAz")}: <span lang="az">${esc(c.az)}</span></small></div>`;
+  if (c.both) { kind = "cboth"; h = `<div class="flash two"><p>${esc(L(c.m))}</p><small>${t("inTr")}</small>${say(c.tr)}<b lang="tr">${esc(c.tr)}</b><small>${t("inAz")}</small><b class="azb" lang="az">${esc(c.az)}</b><small>${t("reads")} ${esc(L(readAz(c.az)))}</small></div>`; }
+  else if (c.k === "word") h = `<div class="flash">${say(c.tr)}<b lang="tr">${esc(c.tr)}</b><p>${esc(L(c.m))}</p><small>${t("inAz")}: <span lang="az">${esc(c.az)}</span></small></div>`;
   if (c.k === "rule") h = `<h2>${esc(L(c.h))}</h2><div class="read">${paras(L(c.p))}</div>`;
   if (c.k === "table") h = `<h2>${esc(L(c.h))}</h2>${table(c.t)}`;
   if (c.k === "ex") h = `<h2>${esc(L(c.h))}</h2><ul class="examples">${c.e.map(x => pair([x.tr, ...x.m])).join("")}</ul>`;
   if (c.k === "note") { kind = "azNote"; h = `<div class="read">${paras(L(c.p))}</div>`; }
+  if (c.k === "story") h = `<h2>${esc(L(c.h))}</h2><p class="tools"><button class="btn quiet" id="all">${t("playAll")}</button><button class="btn quiet" id="mean">${t("show")}</button></p><ul class="examples talk plain hiding" id="tale">${c.l.map(x => pair([x.tr, ...x.m])).join("")}</ul>`;
   if (c.k === "chat") h = `<h2>${esc(L(c.h))}</h2><ul class="talk"></ul>`;
   const back = R.i && CARDS.includes(R.q[R.i - 1].k);
   shell(R, kind, h, `<div class="foot">${back ? `<button class="btn quiet" id="prev">${t("back")}</button>` : ""}<button class="btn" id="on">${t("go")}</button></div>`);
@@ -181,6 +192,7 @@ function drawCard(R, c) {
   if (back) $("#prev").onclick = () => { R.i--; save(); drawQ(); };
   $("#on").onclick = on; $("#on").focus({preventScroll: true});
   if (c.k === "word") Sound.say(c.tr, S.slow);
+  if (c.k === "story") { $("#all").onclick = playAll; $("#mean").onclick = () => $("#mean").textContent = t($("#tale").classList.toggle("hiding") ? "show" : "hide"); }
   if (c.k === "chat") {
     let i = 0;
     const more = () => {
@@ -210,19 +222,37 @@ function drawPairs(R, q) {
   };
   $$("[data-l]").forEach(x => x.onclick = () => tap(x, 0)); $$("[data-r]").forEach(x => x.onclick = () => tap(x, 1));
 }
+function drawSpeak(R, q) {
+  const az = q.k === "speakaz";
+  shell(R, "q" + q.k, `<p class="ask">${esc(L(q.m))}</p><div id="shown"></div>`, `<div class="foot"><button class="btn" id="reveal">${t("reveal")}</button></div>`);
+  $("#reveal").focus({preventScroll: true});
+  $("#reveal").onclick = () => {
+    $("#shown").innerHTML = `<div class="flash">${az ? "" : say(q.tr)}<b class="${az ? "azb" : ""}" lang="${az ? "az" : "tr"}">${esc(q.a)}</b>${az ? `<small>${t("reads")} ${esc(L(readAz(q.a)))}</small>` : ""}</div>`;
+    if (!az) Sound.say(q.tr, S.slow);
+    $("#fb").innerHTML = `<div class="foot"><button class="btn quiet" id="no">${t("notyet")}</button><button class="btn" id="yes">${t("said")}</button></div>`;
+    const end = good => { score(q, good, q.a); drawQ(); };
+    $("#yes").onclick = () => end(true); $("#no").onclick = () => end(false);
+  };
+}
 function drawQ() {
   const R = S.run, q = R.q[R.i];
   if (!q) return endRun();
   if (CARDS.includes(q.k)) return drawCard(R, q);
   if (q.k === "pair") return drawPairs(R, q);
-  const M = q.k === "mean" || q.k === "catch", opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
+  const M = Array.isArray(q.o?.[0]), opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
   const tip = q.tip ? `<p class="hint">${t("tip")} <b lang="tr">${esc(q.a[0])}</b>, ${S.lang ? `${t("letters")} ${norm(q.a).replace(/ /g, "").length}` : `${norm(q.a).replace(/ /g, "").length} ${t("letters")}`}</p>` : "";
   const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div></form>`;
   const dont = `<button type="button" class="btn quiet" id="dont">${t("dont")}</button>`;
-  const foot = q.k === "type" || q.k === "form" ? `<div class="foot">${dont}<button class="btn" form="f">${t("check")}</button></div>` : q.k === "order" ? `<div class="foot">${dont}<button class="btn" id="ok" disabled>${t("check")}</button></div>` : "";
+  const foot = q.k === "write" ? `<div class="foot"><button type="button" class="btn quiet" id="dont">${t("model")}</button><button class="btn" form="f">${t("check")}</button></div>` : q.k === "type" || q.k === "form" ? `<div class="foot">${dont}<button class="btn" form="f">${t("check")}</button></div>` : q.k === "order" ? `<div class="foot">${dont}<button class="btn" id="ok" disabled>${t("check")}</button></div>` : "";
   let h = "";
   if (q.k === "mean") h = `<p class="ask" lang="tr">${say(q.tr)}${esc(q.tr)}</p>${opts(q.o.map(L))}`;
   if (q.k === "catch") h = `<p class="ask">${say(q.tr)}</p>${opts(q.o.map(L))}`;
+  if (q.k.startsWith("speak")) return drawSpeak(R, q);
+  const scene = q.sit ? `<p class="sit">${esc(L(q.sit))}</p><div class="talk"><div class="bubble">${say(q.said)}<b lang="tr">${esc(q.said)}</b></div></div>` : "";
+  if (q.k === "reply") h = scene + opts(q.o);
+  if (q.k === "write") h = `${scene}<p class="hint">${t("enough")}</p>${typing}`;
+  if (q.k === "read") h = `<p class="ask" lang="tr">${esc(q.tr)}</p>${opts(q.o)}`;
+  if (q.k.startsWith("az")) h = `<p class="ask" lang="${q.k === "azto" ? "tr" : "az"}">${esc(q.s)}</p>${q.k === "azto" ? `<p class="hint">${esc(L(q.m))}</p>` : ""}${opts(M ? q.o.map(L) : q.o)}`;
   if (q.k === "hear") h = `<p class="ask">${say(q.tr)}</p>${opts(q.o)}`;
   if (q.k === "gap") h = `<p class="ask" lang="tr">${esc(q.s).replace("___", '<i class="gap"></i>')}</p><p class="hint">${esc(L(q.m))}</p>${opts(q.o)}`;
   if (q.k === "type") h = `<p class="ask">${esc(L(q.m))}</p>${typing}`;
@@ -230,6 +260,7 @@ function drawQ() {
   if (q.k === "order") h = `<p class="hint">${esc(L(q.m))}</p><div class="line" id="line" lang="tr"></div><div class="chips" id="chips" lang="tr"></div>`;
   shell(R, "q" + q.k, h, foot);
   if (q.k === "hear" || q.k === "catch") Sound.say(q.tr, S.slow);
+  if (q.sit) Sound.say(q.said, S.slow);
   $$(".opt").forEach(b => b.onclick = () => {
     const v = q.o[b.dataset.i], good = M ? v[0] === q.a[0] : v === q.a;
     $$(".opt").forEach((x, i) => { x.disabled = true; const w = q.o[i]; if (M ? w[0] === q.a[0] : w === q.a) x.classList.add("good"); });
@@ -241,6 +272,7 @@ function drawQ() {
     $$("[data-key]").forEach(b => b.onclick = () => { inp.setRangeText(b.dataset.key, inp.selectionStart, inp.selectionEnd, "end"); inp.focus(); });
     const go = v => {
       if ($(".fb")) return;
+      if (q.k === "write") { $$("input,button", $("#f")).forEach(x => x.disabled = true); return answer(checkOwn(v, q), v); }
       let r = check(v, q.a);
       if (r === "no" && q.k === "type" && synonym(v, BY[q.tr], WORDS)) r = "syn";
       $$("input,button", $("#f")).forEach(x => x.disabled = true); answer(r);
@@ -264,17 +296,26 @@ function drawQ() {
     $("#dont").onclick = () => go("no");
   }
 }
-const fullText = q => q.k === "gap" ? q.s.replace("___", q.a === "—" ? "" : q.a) : q.tr || q.a;
-function answer(r) {
-  const R = S.run, q = R.q[R.i], good = r !== "no", firstTry = !q.again, full = fullText(q);
+const fullText = q => q.k === "write" ? q.a[0] : q.k === "read" ? `${q.tr} ${q.a}` : q.k === "azmean" ? `${q.s} = ${L(q.a)}` : q.k.startsWith("az") ? `${q.s} = ${Array.isArray(q.a) ? L(q.a) : q.a}` : q.k === "gap" ? q.s.replace("___", q.a === "—" ? "" : q.a) : q.tr || q.a;
+/* Counts the first try, brings a missed question back later in the run, and moves the review schedule. */
+function score(q, good, full) {
+  const R = S.run, firstTry = !q.again;
   if (firstTry && good) R.ok++;
   if (!good) { if (firstTry) R.bad.push([full, q.m || q.a]); R.q.push({...q, again: 1}); }
   const card = q.tr && BY[q.tr];
   if (card && firstTry && (R.id === "review" || (!good && S.cards[q.tr]))) S.cards[q.tr] = grade(S.cards[q.tr], good);
   R.i++; save();
+}
+function answer(r, own) {
+  const q = S.run.q[S.run.i], good = r !== "no", full = fullText(q);
+  score(q, good, full);
+  if (q.k === "write") {
+    $("#fb").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><p><b>${t(r === "ok" ? "right" : r === "almost" ? "almost" : r === "keys" ? "keys" : "models")}</b></p>${own && r !== "ok" ? `<p>${t("yours")} <i lang="tr">${esc(own)}</i></p>` : ""}${q.a.map(m => `<p class="full" lang="tr">${say(m)}${esc(m)}</p>`).join("")}<p>${esc(L(q.m))}</p><button class="btn" id="on">${t("go")}</button></div>`;
+    Sound.say(full); $("#on").onclick = drawQ; $("#on").focus({preventScroll: true}); return;
+  }
   const clean = !/[=→"]/.test(full);
   $("#fb").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><p><b>${t(r === "ok" ? "right" : r === "almost" ? "almost" : r === "syn" ? "syn" : "wrong")}</b></p>
-    <p class="full" lang="tr">${clean ? say(full) : ""}${esc(full)}</p>${q.k === "type" ? "" : `<p>${esc(L(q.m || q.a))}</p>`}${q.why ? `<p>${esc(L(q.why))}</p>` : ""}<button class="btn" id="on">${t("go")}</button></div>`;
+    <p class="full" lang="tr">${clean ? say(full) : ""}${esc(full)}</p>${q.k === "type" ? "" : `<p>${q.k === "aztrap" ? "" : esc(L(q.m || q.a))}</p>`}${q.why ? `<p>${esc(L(q.why))}</p>` : ""}<button class="btn" id="on">${t("go")}</button></div>`;
   if (clean && Sound.can(full) && (q.k !== "hear" || !good)) Sound.say(full);
   $("#on").onclick = drawQ; $("#on").focus({preventScroll: true});
 }
@@ -283,12 +324,13 @@ function endRun() {
   studied(); document.body.className = ""; Sound.stop();
   if (step4) {
     const n = +step4[1], p = +step4[2];
-    S.parts[n] = [...new Set([...(S.parts[n] || []), p])]; S.run = null; save(); navDraw();
-    const to = nextPart(n) > 1 ? nextPart(n) : p + 1;
+    S.parts[n] = [...new Set([...(S.parts[n] || []), p])]; if (p === 7) for (const w of SAYINGS.filter(x => x.day === n)) S.cards[w.tr] ||= grade(null, true);
+    S.run = null; save(); navDraw();
+    const after = steps(n).slice(steps(n).indexOf(p) + 1), to = after.find(x => !partsDone(n).includes(x)) || after[0];
     view.innerHTML = `<div class="result"><h1>${t("partDone")}</h1><p>${R.ok} / ${R.n} ${t("first")}</p>${path(n)}<p class="tools"><button class="btn big" data-go="${n}-${to}">${t("partNext")} ${t("p" + to)}</button><a class="btn quiet" href="#course">${t("pause")}</a></p></div>`;
     scrollTo(0, 0); return;
   }
-  let msg = "", links = `<a class="btn" href="#course">${t("toCourse")}</a>`;
+  let msg = "", links = `${R.id === "review" && nextDay() ? `<button class="btn big" data-go="${nextDay()}-${nextPart(nextDay())}">${t("partNext")} ${t("day")} ${nextDay()}</button>` : ""}${R.id === "talk" || R.id === "azquiz" ? `<a class="btn" href="#practice">${t("practice")}</a>` : ""}<a class="btn quiet" href="#course">${t("toCourse")}</a>`;
   if (day) {
     const old = S.days[day], pass = pc >= PASS;
     S.days[day] = {best: Math.max(pc, old?.best || 0), date: iso(new Date()), tries: (old?.tries || 0) + 1};
@@ -306,16 +348,18 @@ function endRun() {
 }
 
 /* ---------- review ---------- */
+function startReview(d) {
+  const ask = k => { const w = BY[k], b = S.cards[k].b; if (PHRASE.has(k)) return b >= 2 ? qSpeak(w, Math.random() < .5) : qPhrase(w); return b >= 2 ? qType(w) : b === 1 && Math.random() < .5 ? qHear(w, WORDS) : qMean(w, WORDS); };
+  const cards = Object.keys(S.cards).filter(k => BY[k]);
+  // Extra practice keeps the schedule untouched, so it runs under another id.
+  startRun(d.length ? "review" : "extra", (d.length ? d.slice(0, 20) : pick(cards, 15)).map(ask));
+}
 function reviewPage() {
   const cards = Object.keys(S.cards).filter(k => BY[k]), d = due(S.cards).filter(k => BY[k]), r = S.run?.id === "review";
   view.innerHTML = `<h1>${t("review")}</h1><p>${t("rvHelp")}</p><div id="body"><ul class="stats"><li><b>${d.length}</b> ${t("dueNow")}</li><li><b>${cards.length}</b> ${t("known")}</li></ul>
     ${!cards.length ? `<p>${t("rvNone")}</p><button class="btn" data-go="${nextDay() || 1}-${nextPart(nextDay() || 1)}">${t("start")} ${nextDay() || 1}</button>` : `${d.length ? "" : `<p>${t("rvDone")}</p>`}<p class="tools">${r ? `<button class="btn" id="resume">${t("resume")}</button>` : ""}<button class="btn ${r ? "quiet" : ""}" id="begin">${t(d.length ? "rvStart" : "rvExtra")}</button></p>`}</div>`;
   if (r && $("#resume")) $("#resume").onclick = drawQ;
-  if ($("#begin")) $("#begin").onclick = () => {
-    const ask = k => { const w = BY[k], b = S.cards[k].b; return b >= 2 ? qType(w) : b === 1 && Math.random() < .5 ? qHear(w, WORDS) : qMean(w, WORDS); };
-    // Extra practice keeps the schedule untouched, so it runs under another id.
-    startRun(d.length ? "review" : "extra", (d.length ? d.slice(0, 25) : pick(cards, 15)).map(ask));
-  };
+  if ($("#begin")) $("#begin").onclick = () => startReview(d);
 }
 
 /* ---------- tenses ---------- */
@@ -395,10 +439,18 @@ function progressPage() {
 
 /* ---------- navigation ---------- */
 function morePage() {
-  view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
+  view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["practice", "mPractice"], ["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
+}
+function practicePage() {
+  view.innerHTML = `<h1>${t("practice")}</h1><section class="rule"><h2>${t("sits")}</h2><p>${t("siHelp")}</p><button class="btn" id="sits">${t("startNow")}</button></section>
+    <section class="rule"><h2>${t("azq")}</h2><p>${t("azqHelp")}</p><button class="btn" id="azq">${t("startNow")}</button></section>
+    <section class="rule"><h2>${t("stories")}</h2><p>${t("stHelp")}</p><ul class="more">${STORIES.map(s => `<li><button data-go="${s.n}-6"><b>${esc(L(s.t))}</b><span>${t("day")} ${s.n}</span></button></li>`).join("")}</ul></section>`;
+  const upTo = Math.max(3, ...COURSE.filter(d => done(d.n)).map(d => d.n));
+  $("#sits").onclick = () => startRun("talk", talks(COURSE.map(d => d.n).filter(n => n <= upTo), 8));
+  $("#azq").onclick = () => startRun("azquiz", azQuiz());
 }
 const TABS = ["course", "review", "phrases", "more"];
-const PAGES = {more: morePage, course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
+const PAGES = {more: morePage, practice: practicePage, course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
 let here = "";
 function navDraw() {
   const n = due(S.cards).length;
@@ -417,6 +469,8 @@ function route() {
 }
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-say]"), st = e.target.closest("[data-step]"), l = e.target.closest("[data-lang]"), g = e.target.closest("[data-go]");
+  const same = e.target.closest("a[href^='#']");
+  if (same && same.getAttribute("href") === location.hash) route(); // the address does not change, so no hashchange
   if (g) return openPart(...g.dataset.go.split("-").map(Number));
   if (s) Sound.say(s.dataset.say, S.slow);
   if (st && here.startsWith("day-")) { step = +st.dataset.step; playing = false; lessonBody(COURSE[+here.slice(4) - 1]); }

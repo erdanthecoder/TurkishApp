@@ -1,6 +1,25 @@
 /* Phrasebook, tense guide and Azerbaijani guide.
    phrases: Turkish|English|Russian|Azerbaijani */
 window.PHRASES = [
+{t: ["Talking with people", "Разговор с людьми"], l: `
+Merhaba, nasılsınız?|Hello, how are you?|Здравствуйте, как вы?|Salam, necəsiniz?
+İyiyim, teşekkür ederim.|I'm fine, thank you.|Хорошо, спасибо.|Yaxşıyam, təşəkkür edirəm.
+Türkçe öğreniyorum.|I am learning Turkish.|Я учу турецкий.|Mən türkcə öyrənirəm.
+Bana yardım eder misiniz?|Would you help me?|Вы мне поможете?|Mənə kömək edərsiniz?
+Tuvalet nerede?|Where is the toilet?|Где туалет?|Tualet haradadır?
+Benim adım Anna.|My name is Anna.|Меня зовут Анна.|Mənim adım Annadır.
+Sizin adınız ne?|What is your name?|Как вас зовут?|Sizin adınız nədir?
+Nerelisiniz?|Where are you from?|Откуда вы?|Haralısınız?
+Burada yaşıyorum.|I live here.|Я живу здесь.|Mən burada yaşayıram.
+Bilmiyorum.|I don't know.|Я не знаю.|Bilmirəm.
+Bunu istiyorum.|I want this one.|Я хочу это.|Bunu istəyirəm.
+İstemiyorum, teşekkürler.|I don't want it, thanks.|Не хочу, спасибо.|İstəmirəm, sağ olun.
+Saat kaç?|What time is it?|Который час?|Saat neçədir?
+Bir dakika, lütfen.|One minute, please.|Одну минуту, пожалуйста.|Bir dəqiqə, zəhmət olmasa.
+Telefon numaranız ne?|What is your phone number?|Какой у вас номер телефона?|Telefon nömrəniz neçədir?
+Yarın görüşürüz.|See you tomorrow.|Увидимся завтра.|Sabah görüşərik.
+Bence bu çok güzel.|I think this is very nice.|По-моему, это очень красиво.|Məncə, bu çox gözəldir.
+Ne oldu?|What happened?|Что случилось?|Nə oldu?`},
 {t: ["First aid when you don't understand", "Если вы не понимаете"], l: `
 Anlamadım.|I didn't understand.|Я не понял.|Başa düşmədim.
 Tekrar eder misiniz?|Could you repeat that?|Повторите, пожалуйста.|Təkrar edə bilərsiniz?
@@ -83,6 +102,40 @@ Yangın var!|Fire!|Пожар!|Yanğın var!
 Çantam çalındı.|My bag was stolen.|У меня украли сумку.|Çantamı oğurladılar.
 Çocuğum kayboldu.|My child is lost.|Мой ребёнок потерялся.|Uşağım itib.`}
 ];
+
+/* "Speak today": three sentences a day from the phrasebook, the most useful first. */
+window.SPEAK = `
+Merhaba, nasılsınız?|İyiyim, teşekkür ederim.|Anlamadım.
+Affedersiniz.|Yavaş konuşur musunuz?|Bu ne kadar?
+Bana yardım eder misiniz?|Tuvalet nerede?|Bilmiyorum.
+Benim adım Anna.|Sizin adınız ne?|Türkçe öğreniyorum.
+Bunu istiyorum.|İstemiyorum, teşekkürler.|Hesap, lütfen.
+Tekrar eder misiniz?|Bu ne demek?|Bir dakika, lütfen.
+İmdat!|Ambulans çağırın!|Polis çağırın!
+Burada durun, lütfen.|Bu adrese gitmek istiyorum.|Bu otobüs merkeze gidiyor mu?
+Nerelisiniz?|Burada yaşıyorum.|Biraz Türkçe biliyorum.
+Kartla ödeyebilir miyim?|Poşet istemiyorum.|Sadece bakıyorum.
+Saat kaç?|Yarın görüşürüz.|Sorun değil.
+Doktora ihtiyacım var.|Burası ağrıyor.|Kendimi iyi hissetmiyorum.
+Hoş geldiniz!|Hoş bulduk!|Afiyet olsun!
+Ne oldu?|Kayboldum.|Metro istasyonu nerede?
+Bir kilo domates, lütfen.|Taze mi?|İndirim var mı?
+Telefon numaranız ne?|Bunu yazar mısınız?|İngilizce biliyor musunuz?
+Geçmiş olsun!|Kolay gelsin!|Elinize sağlık!
+Menüyü alabilir miyim?|İki kişilik bir masa, lütfen.|Çok lezzetli!
+Çocuğumun ateşi var.|Baş ağrısı için ilaç var mı?|Günde kaç kez almalıyım?
+İçinde et var mı?|Alerjim var.|Acı olmasın, lütfen.
+Türkçede buna ne denir?|Bence bu çok güzel.|Tebrik ederim!
+Hangi belgeler gerekiyor?|Nereye imza atacağım?|Ne zaman hazır olur?
+Su akmıyor.|Elektrik kesildi.|Klima çalışmıyor.
+Kiralık daire arıyorum.|Kira ne kadar?|Yeni taşındık.
+Bunu değiştirmek istiyorum.|Fiş alabilir miyim?|Ne önerirsiniz?
+Kaçıncı durakta ineceğim?|Ne kadar sürer?|Trafik var.
+Çantam çalındı.|Çocuğum kayboldu.|Yangın var!
+Oğlumu okula kaydetmek istiyorum.|Bu formu nasıl doldurabilirim?|Sıra kimde?
+Biraz sessiz olur musunuz?|İnternet çok yavaş.|Midem bulanıyor.
+Doğum günün kutlu olsun!|Çok yaşa!|Başınız sağ olsun.
+`;
 
 /* Tense guide shown on the Tenses page. id matches js/verbs.js. */
 window.TENSES = [
