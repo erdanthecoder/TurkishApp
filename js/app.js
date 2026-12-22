@@ -1,12 +1,12 @@
 /* Pages and exercises. Views are addressed by the hash: #course #day-5 #review #tenses #words #phrases #azerbaijani #progress */
 {
-const {lines, norm, check, shuffle, pick, wordsOf, synonym, lesson, qMean, qHear, qType, grade, due, iso} = Learn;
+const {lines, norm, check, shuffle, pick, wordsOf, synonym, guide, PARTS, CARDS, qMean, qHear, qType, grade, due, iso} = Learn;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $("#view"), WORDS = wordsOf(COURSE), BY = Object.fromEntries(WORDS.map(w => [w.tr, w]));
 const PASS = 80, KEY = "turkce30";
 
 /* ---------- saved state (this browser only) ---------- */
-const blank = () => ({v: 1, lang: /^(ru|az|be|kk|ky|uk|uz|tg|tk)/i.test(navigator.language || "") ? 1 : 0, days: {}, cards: {}, dates: [], run: null, slow: false});
+const blank = () => ({v: 1, lang: /^(ru|az|be|kk|ky|uk|uz|tg|tk)/i.test(navigator.language || "") ? 1 : 0, days: {}, cards: {}, dates: [], parts: {}, run: null, slow: false});
 let S = blank();
 try { S = {...S, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -14,10 +14,19 @@ const studied = () => { const t = iso(new Date()); if (S.dates[S.dates.length - 
 
 /* ---------- texts ---------- */
 const UI = {
-  course: ["Course", "Курс"], review: ["Review", "Повторение"], tenses: ["Tenses", "Времена"], words: ["Words", "Слова"],
+  course: ["Learn", "Учиться"], more: ["More", "Ещё"], review: ["Review", "Повторение"], tenses: ["Tenses", "Времена"], words: ["Words", "Слова"],
   phrases: ["Phrases", "Фразы"], azerbaijani: ["Azerbaijani", "Азербайджанский"], progress: ["Progress", "Прогресс"],
+  p1: ["New words, part 1", "Новые слова, часть 1"], p2: ["New words, part 2", "Новые слова, часть 2"], p3: ["Grammar step", "Шаг грамматики"], p4: ["Conversation", "Разговор"], p5: ["Final check", "Проверка"],
+  today: ["Your steps for today", "Ваши шаги на сегодня"], go: ["Continue", "Продолжить"], startNow: ["Start", "Начать"], partOf: ["Step", "Шаг"],
+  partDone: ["Step finished!", "Шаг пройден!"], partNext: ["Next:", "Дальше:"], pause: ["Take a break", "Сделать перерыв"], replay: ["Repeat this step", "Повторить шаг"],
+  todayDone: ["Today's lesson is finished. You can rest, or start the next one.", "Сегодняшний урок пройден. Можно отдохнуть или начать следующий."],
+  notes: ["Lesson notes", "Конспект урока"], notesHelp: ["Everything from this lesson on one page, for looking things up later.", "Всё из этого урока на одной странице, чтобы потом подсмотреть."],
+  cword: ["New word. Listen and say it aloud", "Новое слово. Послушайте и повторите вслух"], crule: ["How it works", "Как это работает"], ctable: ["Read each line aloud", "Прочитайте каждую строку вслух"], cex: ["Examples. Listen and repeat", "Примеры. Слушайте и повторяйте"], cchat: ["Listen to the conversation, line by line", "Слушайте разговор по одной строке"],
+  qcatch: ["Listen. What did they say?", "Послушайте. Что сказали?"], qpair: ["Tap the pairs", "Найдите пары"], tip: ["Starts with", "Начинается на"], letters: ["letters", "букв:"],
+  moreHelp: ["For looking things up. Your daily lesson is on the Learn page.", "Справочные страницы. Ежедневный урок находится на странице «Учиться»."],
+  mTenses: ["All tenses, any verb, and drills", "Все времена, любой глагол и тренировка"], mWords: ["Search all 453 words", "Поиск по всем 453 словам"], mAz: ["What changes in Azerbaijan", "Что меняется в Азербайджане"], mProg: ["Results, and moving to another device", "Результаты и перенос на другое устройство"],
   h1: ["Learn Turkish in 30 days", "Турецкий за 30 дней"],
-  lead: ["One lesson a day, 15 to 30 minutes: words, one grammar step, a dialogue and exercises. Each finished day paints a tile.", "Один урок в день, 15–30 минут: слова, шаг грамматики, диалог и упражнения. Каждый пройденный день раскрашивает плитку."],
+  lead: ["Just press the red button. You will be led through one small thing at a time.", "Просто нажимайте красную кнопку. Вас проведут по уроку маленькими шагами."],
   start: ["Start day", "Начать день"], cont: ["Go to day", "Перейти к дню"], allDone: ["All 30 days are done. Keep reviewing every day.", "Все 30 дней пройдены. Продолжайте повторять каждый день."],
   dueNow: ["due for review today", "на повторение сегодня"], daysDone: ["of 30 days done", "из 30 дней пройдено"], known: ["in your review list", "в списке повторения"],
   plan: ["The plan", "План"], week: ["Week", "Неделя"], day: ["Day", "День"], test: ["test", "тест"], exam: ["exam", "экзамен"],
@@ -34,7 +43,7 @@ const UI = {
   check: ["Check", "Проверить"], dont: ["I don't know", "Не знаю"], right: ["Right!", "Верно!"], wrong: ["Not quite. The answer is:", "Не совсем. Правильный ответ:"],
   almost: ["Right, but watch the letters:", "Верно, но следите за буквами:"], syn: ["That word fits too. Here we wanted:", "Это слово тоже подходит. Здесь мы ждали:"],
   first: ["right on the first try", "верно с первого раза"], passed: ["Day finished. The tile is painted, and the words are in your review.", "День пройден. Плитка раскрашена, слова добавлены в повторение."],
-  failed: ["You need 80%. Read the grammar once more and try again: the second time is much easier.", "Нужно 80%. Перечитайте грамматику и попробуйте снова: второй раз намного легче."],
+  failed: ["You need 80%. Repeat the grammar step and try again: the second time is much easier.", "Нужно 80%. Повторите шаг грамматики и попробуйте снова: второй раз намного легче."],
   missed: ["Repeat these", "Повторите это"], best: ["Best result", "Лучший результат"], nextDay: ["Next day", "Следующий день"], toCourse: ["Back to the course", "Вернуться к курсу"], leave: ["Leave", "Выйти"],
   rvHelp: ["Words come back after 1, 3, 7, 14, 30 and 60 days, just before you forget them. A word you miss starts again.", "Слова возвращаются через 1, 3, 7, 14, 30 и 60 дней, как раз перед тем, как забудутся. Слово с ошибкой начинает путь сначала."],
   rvNone: ["Nothing to review yet. Finish your first lesson, and its words will come here.", "Повторять пока нечего. Пройдите первый урок, и его слова появятся здесь."],
@@ -67,6 +76,17 @@ const done = n => (S.days[n]?.best ?? 0) >= PASS;
 const nextDay = () => COURSE.find(d => !done(d.n))?.n;
 function note(text) { const n = $("#note"); n.textContent = text; n.className = "on"; clearTimeout(note.t); note.t = setTimeout(() => n.className = "", 2600); }
 
+/* ---------- the path of five parts ---------- */
+const partsDone = n => done(n) ? [1, 2, 3, 4, 5] : S.parts[n] || [];
+const nextPart = n => [1, 2, 3, 4, 5].find(p => !partsDone(n).includes(p)) || 1;
+const path = n => `<ol class="path">${[1, 2, 3, 4, 5].map(p => { const ok = partsDone(n).includes(p); return `<li class="${ok ? "ok" : p === nextPart(n) ? "at" : ""}"><button data-go="${n}-${p}"><i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>' : p}</i>${t("p" + p)}</button></li>`; }).join("")}</ol>`;
+const goBtn = n => { const fresh = !partsDone(n).length && !S.run?.id.startsWith(`day-${n}`); return `<button class="btn big" data-go="${n}-${nextPart(n)}">${t(fresh ? "startNow" : "go")}</button>`; };
+function openPart(n, p) {
+  const id = p === PARTS ? `day-${n}` : `day-${n}-p${p}`;
+  if (here !== `day-${n}`) { history.replaceState(null, "", `#day-${n}`); here = `day-${n}`; navDraw(); dayPage(n); }
+  if (S.run?.id === id) drawQ(); else startRun(id, guide(COURSE[n - 1], COURSE, p));
+}
+
 /* ---------- course page ---------- */
 /* One Iznik tile. Quarter flowers in the corners join with the neighbours into whole rosettes. */
 const petals = [0, 30, 60, 90].map(a => `<path transform="rotate(${a})" d="M0 0C7 9 7 20 0 27C-7 20-7 9 0 0" class="p1"/>`).join("");
@@ -75,9 +95,10 @@ const tulip = r => `<g transform="translate(50 50) rotate(${r})"><path class="p3
 const TILE = `<svg viewBox="0 0 100 100" aria-hidden="true">${corner(0, 0, -90)}${corner(100, 0, 0)}${corner(100, 100, 90)}${corner(0, 100, 180)}${[0, 90, 180, 270].map(tulip).join("")}<circle cx="50" cy="50" r="23" class="m"/></svg>`;
 function coursePage() {
   const n = nextDay(), d = due(S.cards).length, finished = COURSE.filter(x => done(x.n)).length;
-  view.innerHTML = `<section class="hero"><div class="intro"><h1>${t("h1")}</h1><p>${t("lead")}</p>
-    ${n ? `<a class="btn big" href="#day-${n}">${finished ? t("cont") : t("start")} ${n}</a><p class="sub">${esc(L(COURSE[n - 1].title))}</p>` : `<p><b>${t("allDone")}</b></p>`}
-    <ul class="stats"><li><b>${finished}</b> ${t("daysDone")}</li><li><a href="#review"><b>${d}</b> ${t("dueNow")}</a></li></ul></div>
+  const T = iso(new Date()), rested = Object.values(S.days).some(x => x.best >= PASS && x.date === T) && n && !(S.parts[n] || []).length;
+  view.innerHTML = `<section class="hero"><div class="intro"><h1>${t("h1")}</h1><p>${t(rested ? "todayDone" : "lead")}</p>
+    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>${path(n)}${goBtn(n)}` : `<p><b>${t("allDone")}</b></p>`}
+    ${d ? `<p class="rev"><a class="btn quiet" href="#review">${t("review")}: <b>${d}</b> ${t("dueNow")}</a></p>` : ""}</div>
     <div class="wall">${COURSE.map(x => `<a href="#day-${x.n}" class="tile ${done(x.n) ? "done" : ""} ${x.n === n ? "now" : ""}" aria-label="${t("day")} ${x.n}: ${esc(L(x.title))}">${TILE}<span>${x.n}</span></a>`).join("")}</div></section>
     <h2>${t("plan")}</h2><div class="plan">${[[1, 7], [8, 14], [15, 21], [22, 30]].map(([a, b], i) => `<section><h3>${t("week")} ${i + 1}</h3><ol start="${a}">${COURSE.slice(a - 1, b).map(x =>
       `<li class="${done(x.n) ? "done" : ""}"><a href="#day-${x.n}">${esc(L(x.title))}</a>${x.test ? ` <small>${t(x.test === 2 ? "exam" : "test")}</small>` : ""}${S.days[x.n] ? ` <small class="pc">${S.days[x.n].best}%</small>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>`;
@@ -90,7 +111,8 @@ function dayPage(n) {
   if (n !== lastDay) { step = 1; hidden = false; lastDay = n; }
   Sound.load("d" + String(n).padStart(2, "0"));
   view.innerHTML = `<div class="lesson"><p class="crumb"><a href="#course">${t("course")}</a> · ${t("day")} ${n}</p><h1>${esc(L(d.title))}</h1><p class="goal">${esc(L(d.goal))}</p>
-    <div class="steps" role="tablist">${[1, 2, 3, 4].map(i => `<button role="tab" id="step-${i}" aria-selected="${i === step}" data-step="${i}">${t("s" + i)}</button>`).join("")}</div><div id="body"></div></div>`;
+    <div id="body">${path(n)}${goBtn(n)}</div>
+    <section class="notes"><h2>${t("notes")}</h2><p>${t("notesHelp")}</p><div class="steps" role="tablist">${[1, 2, 3].map(i => `<button role="tab" id="step-${i}" aria-selected="${i === step}" data-step="${i}">${t("s" + i)}</button>`).join("")}</div><div id="sheet"></div></section></div>`;
   lessonBody(d);
 }
 const slowBox = () => `<label class="tick"><input type="checkbox" id="slow" ${S.slow ? "checked" : ""}> ${t("slow")}</label>`;
@@ -98,22 +120,15 @@ const hideBtn = () => `<button class="btn quiet" id="hide">${t(hidden ? "show" :
 const pair = s => `<li>${say(s[0])}<div><b lang="tr">${esc(s[0])}</b><span class="mean">${esc(s[1 + S.lang])}</span></div></li>`;
 function lessonBody(d) {
   Sound.stop();
-  const b = $("#body");
+  const b = $("#sheet");
   $$("[data-step]").forEach(x => x.setAttribute("aria-selected", +x.dataset.step === step));
   b.className = hidden && (step === 1 || step === 3) ? "hiding" : "";
-  const nav = `<p class="go">${step > 1 ? `<button class="btn quiet" data-step="${step - 1}">${t("back")}</button>` : ""}<button class="btn" data-step="${step + 1}">${t("next")}: ${t("s" + Math.min(step + 1, 4))}</button></p>`;
   if (step === 1) b.innerHTML = `<p>${t("wHelp")}</p><p class="tools">${hideBtn()}${slowBox()}</p><ul class="wordlist">${lines(d.words).map(w =>
-    `<li>${say(w[0])}<div><b lang="tr">${esc(w[0])}</b><span class="mean">${esc(w[1 + S.lang])}</span></div><span class="az" lang="az" title="${t("inAz")}">${esc(w[3])}</span></li>`).join("")}</ul>${nav}`;
-  if (step === 2) b.innerHTML = d.grammar.map(g => `<section class="rule"><h2>${esc(L(g.h))}</h2><p>${fmt(L(g.p))}</p>${g.t ? table(g.t) : ""}${g.ex ? `<ul class="examples">${lines(g.ex).map(pair).join("")}</ul>` : ""}</section>`).join("") + nav;
+    `<li>${say(w[0])}<div><b lang="tr">${esc(w[0])}</b><span class="mean">${esc(w[1 + S.lang])}</span></div><span class="az" lang="az" title="${t("inAz")}">${esc(w[3])}</span></li>`).join("")}</ul>`;
+  if (step === 2) b.innerHTML = d.grammar.map(g => `<section class="rule"><h2>${esc(L(g.h))}</h2><p>${fmt(L(g.p))}</p>${g.t ? table(g.t) : ""}${g.ex ? `<ul class="examples">${lines(g.ex).map(pair).join("")}</ul>` : ""}</section>`).join("");
   if (step === 3) b.innerHTML = `<h2>${esc(L(d.dialog.t))}</h2><p>${t("dHelp")}</p><p class="tools"><button class="btn quiet" id="all">${t("playAll")}</button>${hideBtn()}${slowBox()}</p>
     <ul class="talk">${lines(d.dialog.l).map(l => `<li class="who${l[0]}">${say(l[1])}<div><b lang="tr">${esc(l[1])}</b><span class="mean">${esc(l[2 + S.lang])}</span></div></li>`).join("")}</ul>
-    <aside><h3>${t("azNote")}</h3><p>${fmt(L(d.az))}</p></aside>${nav}`;
-  if (step === 4) {
-    const r = S.run?.id === "day-" + d.n && S.run, qs = lesson(d, COURSE), s = S.days[d.n];
-    b.innerHTML = `<div class="ready"><p>${t("exHelp")} <b>${qs.length}</b>. ${t("exRule")}</p>${s ? `<p>${t("best")}: <b>${s.best}%</b></p>` : ""}<p class="tools">${r ? `<button class="btn" id="resume">${t("resume")}</button>` : ""}<button class="btn ${r ? "quiet" : ""}" id="begin">${t(s ? "again" : "begin")}</button></p></div>`;
-    $("#begin").onclick = () => startRun("day-" + d.n, qs);
-    if (r) $("#resume").onclick = drawQ;
-  }
+    <aside><h3>${t("azNote")}</h3><p>${fmt(L(d.az))}</p></aside>`;
   if ($("#hide")) $("#hide").onclick = () => { hidden = !hidden; b.classList.toggle("hiding", hidden); $("#hide").textContent = t(hidden ? "show" : "hide"); };
   if ($("#slow")) $("#slow").onchange = e => { S.slow = e.target.checked; save(); };
   if ($("#all")) $("#all").onclick = playAll;
@@ -135,28 +150,89 @@ async function playAll() {
 
 /* ---------- exercises (lessons, review and verb drill share this) ----------
    run: {id, q: questions, i: position, n: first-round size, ok: right first time, bad: [answers missed]} */
-function startRun(id, q) { S.run = {id, q, i: 0, n: q.length, ok: 0, bad: []}; save(); drawQ(); }
+function startRun(id, q) { S.run = {id, q, i: 0, n: q.filter(x => !CARDS.includes(x.k)).length, ok: 0, bad: []}; save(); drawQ(); }
 const LETTERS = ["ç", "ğ", "ı", "ö", "ş", "ü", "â"];
+/* Everything in a run fills the screen: progress on top, one thing in the middle, one button at the bottom. */
+const shell = (R, kind, body, foot) => {
+  document.body.className = "focus"; Sound.stop(); playing = false;
+  view.innerHTML = `<div class="quiz"><div class="top"><button id="quit" aria-label="${t("leave")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="meter"><i style="width:${100 * R.i / R.q.length}%"></i></div></div><div class="stage"><p class="kind">${t(kind)}</p>${body}</div><div id="fb" aria-live="polite">${foot}</div></div>`;
+  $("#quit").onclick = route; scrollTo(0, 0);
+};
+/* Long explanations are cut into short paragraphs of two sentences, never inside bold text. */
+function paras(text) {
+  const out = [""]; let n = 0;
+  for (const x of text.split(/(?<=[^\d][.!?]) (?=[A-ZА-ЯЁ*])/)) {
+    const open = (out[out.length - 1].match(/\*\*/g) || []).length % 2;
+    if (n >= 2 && !open) { out.push(x); n = 1; } else { out[out.length - 1] += (n ? " " : "") + x; n++; }
+  }
+  return out.map(x => `<p>${fmt(x)}</p>`).join("");
+}
+function drawCard(R, c) {
+  let kind = "c" + c.k, h = "";
+  if (c.k === "word") h = `<div class="flash">${say(c.tr)}<b lang="tr">${esc(c.tr)}</b><p>${esc(L(c.m))}</p><small>${t("inAz")}: <span lang="az">${esc(c.az)}</span></small></div>`;
+  if (c.k === "rule") h = `<h2>${esc(L(c.h))}</h2><div class="read">${paras(L(c.p))}</div>`;
+  if (c.k === "table") h = `<h2>${esc(L(c.h))}</h2>${table(c.t)}`;
+  if (c.k === "ex") h = `<h2>${esc(L(c.h))}</h2><ul class="examples">${c.e.map(x => pair([x.tr, ...x.m])).join("")}</ul>`;
+  if (c.k === "note") { kind = "azNote"; h = `<div class="read">${paras(L(c.p))}</div>`; }
+  if (c.k === "chat") h = `<h2>${esc(L(c.h))}</h2><ul class="talk"></ul>`;
+  const back = R.i && CARDS.includes(R.q[R.i - 1].k);
+  shell(R, kind, h, `<div class="foot">${back ? `<button class="btn quiet" id="prev">${t("back")}</button>` : ""}<button class="btn" id="on">${t("go")}</button></div>`);
+  const on = () => { R.i++; save(); drawQ(); };
+  if (back) $("#prev").onclick = () => { R.i--; save(); drawQ(); };
+  $("#on").onclick = on; $("#on").focus({preventScroll: true});
+  if (c.k === "word") Sound.say(c.tr, S.slow);
+  if (c.k === "chat") {
+    let i = 0;
+    const more = () => {
+      if (i === c.l.length) return on();
+      const x = c.l[i++];
+      $(".talk").insertAdjacentHTML("beforeend", `<li class="who${x.who}">${say(x.tr)}<div><b lang="tr">${esc(x.tr)}</b><span class="mean">${esc(L(x.m))}</span></div></li>`);
+      Sound.say(x.tr, S.slow); $("#fb").scrollIntoView({block: "end"}); scrollTo(0, document.body.scrollHeight);
+    };
+    more(); $("#on").onclick = more;
+  }
+}
+function drawPairs(R, q) {
+  shell(R, "qpair", `<div class="pairs"><div>${q.w.map((w, i) => `<button class="opt" data-l="${i}" lang="tr">${esc(w[0])}</button>`).join("")}</div><div>${q.o.map((m, i) => `<button class="opt" data-r="${i}">${esc(L(m))}</button>`).join("")}</div></div>`, "");
+  let a = null, b = null, left = q.w.length, miss = 0;
+  const tap = (x, side) => {
+    if (side) b = x; else { a = x; Sound.say(x.textContent); }
+    $$(".pairs .opt").forEach(y => y.classList.toggle("on", y === a || y === b));
+    if (!a || !b) return;
+    const good = L(q.w[a.dataset.l][1]) === L(q.o[b.dataset.r]), two = [a, b]; a = b = null;
+    two.forEach(y => { y.classList.remove("on"); y.classList.add(good ? "good" : "bad"); y.disabled = good; if (!good) setTimeout(() => y.classList.remove("bad"), 600); });
+    if (!good) miss++; else if (!--left) {
+      if (miss < 2) R.ok++;
+      R.i++; save();
+      $("#fb").innerHTML = `<div class="fb good"><p><b>${t("right")}</b></p><button class="btn" id="on">${t("go")}</button></div>`;
+      $("#on").onclick = drawQ; $("#on").focus({preventScroll: true});
+    }
+  };
+  $$("[data-l]").forEach(x => x.onclick = () => tap(x, 0)); $$("[data-r]").forEach(x => x.onclick = () => tap(x, 1));
+}
 function drawQ() {
   const R = S.run, q = R.q[R.i];
-  Sound.stop();
   if (!q) return endRun();
-  const box = $("#body") || view, opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
-  const typing = `<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div><p class="go"><button type="button" class="btn quiet" id="dont">${t("dont")}</button><button class="btn">${t("check")}</button></p></form>`;
+  if (CARDS.includes(q.k)) return drawCard(R, q);
+  if (q.k === "pair") return drawPairs(R, q);
+  const M = q.k === "mean" || q.k === "catch", opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
+  const tip = q.tip ? `<p class="hint">${t("tip")} <b lang="tr">${esc(q.a[0])}</b>, ${S.lang ? `${t("letters")} ${norm(q.a).replace(/ /g, "").length}` : `${norm(q.a).replace(/ /g, "").length} ${t("letters")}`}</p>` : "";
+  const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div></form>`;
+  const dont = `<button type="button" class="btn quiet" id="dont">${t("dont")}</button>`;
+  const foot = q.k === "type" || q.k === "form" ? `<div class="foot">${dont}<button class="btn" form="f">${t("check")}</button></div>` : q.k === "order" ? `<div class="foot">${dont}<button class="btn" id="ok" disabled>${t("check")}</button></div>` : "";
   let h = "";
   if (q.k === "mean") h = `<p class="ask" lang="tr">${say(q.tr)}${esc(q.tr)}</p>${opts(q.o.map(L))}`;
+  if (q.k === "catch") h = `<p class="ask">${say(q.tr)}</p>${opts(q.o.map(L))}`;
   if (q.k === "hear") h = `<p class="ask">${say(q.tr)}</p>${opts(q.o)}`;
   if (q.k === "gap") h = `<p class="ask" lang="tr">${esc(q.s).replace("___", '<i class="gap"></i>')}</p><p class="hint">${esc(L(q.m))}</p>${opts(q.o)}`;
   if (q.k === "type") h = `<p class="ask">${esc(L(q.m))}</p>${typing}`;
   if (q.k === "form") h = `<p class="ask" lang="tr">${esc(q.p)} + ${esc(q.v)}</p><p class="hint">${esc(L(q.m))}</p>${typing}`;
-  if (q.k === "order") h = `<p class="hint">${esc(L(q.m))}</p><div class="line" id="line" lang="tr"></div><div class="chips" id="chips" lang="tr"></div><p class="go"><button class="btn quiet" id="dont">${t("dont")}</button><button class="btn" id="ok" disabled>${t("check")}</button></p>`;
-  box.className = "";
-  box.innerHTML = `<div class="quiz"><div class="meter"><i style="width:${100 * R.i / R.q.length}%"></i></div><p class="kind">${t("q" + q.k)} <span>${R.i + 1} / ${R.q.length}</span></p>${h}<div id="fb" aria-live="polite"></div><p class="quit"><button id="quit">${t("leave")}</button></p></div>`;
-  $("#quit").onclick = () => route();
-  if (q.k === "hear") Sound.say(q.tr);
+  if (q.k === "order") h = `<p class="hint">${esc(L(q.m))}</p><div class="line" id="line" lang="tr"></div><div class="chips" id="chips" lang="tr"></div>`;
+  shell(R, "q" + q.k, h, foot);
+  if (q.k === "hear" || q.k === "catch") Sound.say(q.tr, S.slow);
   $$(".opt").forEach(b => b.onclick = () => {
-    const v = q.o[b.dataset.i], good = q.k === "mean" ? v[0] === q.a[0] : v === q.a;
-    $$(".opt").forEach((x, i) => { x.disabled = true; const w = q.o[i]; if (q.k === "mean" ? w[0] === q.a[0] : w === q.a) x.classList.add("good"); });
+    const v = q.o[b.dataset.i], good = M ? v[0] === q.a[0] : v === q.a;
+    $$(".opt").forEach((x, i) => { x.disabled = true; const w = q.o[i]; if (M ? w[0] === q.a[0] : w === q.a) x.classList.add("good"); });
     if (!good) b.classList.add("bad");
     answer(good ? "ok" : "no");
   });
@@ -164,7 +240,7 @@ function drawQ() {
     const inp = $("#answer"); inp.focus({preventScroll: true});
     $$("[data-key]").forEach(b => b.onclick = () => { inp.setRangeText(b.dataset.key, inp.selectionStart, inp.selectionEnd, "end"); inp.focus(); });
     const go = v => {
-      if ($("#fb").innerHTML) return;
+      if ($(".fb")) return;
       let r = check(v, q.a);
       if (r === "no" && q.k === "type" && synonym(v, BY[q.tr], WORDS)) r = "syn";
       $$("input,button", $("#f")).forEach(x => x.disabled = true); answer(r);
@@ -192,20 +268,26 @@ const fullText = q => q.k === "gap" ? q.s.replace("___", q.a === "—" ? "" : q.
 function answer(r) {
   const R = S.run, q = R.q[R.i], good = r !== "no", firstTry = !q.again, full = fullText(q);
   if (firstTry && good) R.ok++;
-  if (!good) { if (firstTry) R.bad.push([full, q.k === "mean" ? q.a : q.m]); R.q.push({...q, again: 1}); }
+  if (!good) { if (firstTry) R.bad.push([full, q.m || q.a]); R.q.push({...q, again: 1}); }
   const card = q.tr && BY[q.tr];
   if (card && firstTry && (R.id === "review" || (!good && S.cards[q.tr]))) S.cards[q.tr] = grade(S.cards[q.tr], good);
   R.i++; save();
   const clean = !/[=→"]/.test(full);
   $("#fb").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><p><b>${t(r === "ok" ? "right" : r === "almost" ? "almost" : r === "syn" ? "syn" : "wrong")}</b></p>
-    <p class="full" lang="tr">${clean ? say(full) : ""}${esc(full)}</p>${q.k === "type" || q.k === "mean" ? "" : `<p>${esc(L(q.m))}</p>`}${q.why ? `<p>${esc(L(q.why))}</p>` : ""}<button class="btn" id="on">${t("next")}</button></div>`;
+    <p class="full" lang="tr">${clean ? say(full) : ""}${esc(full)}</p>${q.k === "type" ? "" : `<p>${esc(L(q.m || q.a))}</p>`}${q.why ? `<p>${esc(L(q.why))}</p>` : ""}<button class="btn" id="on">${t("go")}</button></div>`;
   if (clean && Sound.can(full) && (q.k !== "hear" || !good)) Sound.say(full);
   $("#on").onclick = drawQ; $("#on").focus({preventScroll: true});
-  $("#fb").scrollIntoView({block: "nearest"});
 }
 function endRun() {
-  const R = S.run, pc = Math.round(100 * R.ok / R.n), box = $("#body") || view, day = R.id.startsWith("day-") ? +R.id.slice(4) : 0;
-  studied();
+  const R = S.run, pc = Math.round(100 * R.ok / R.n), step4 = /^day-(\d+)-p(\d)$/.exec(R.id), day = /^day-\d+$/.test(R.id) ? +R.id.slice(4) : 0;
+  studied(); document.body.className = ""; Sound.stop();
+  if (step4) {
+    const n = +step4[1], p = +step4[2];
+    S.parts[n] = [...new Set([...(S.parts[n] || []), p])]; S.run = null; save(); navDraw();
+    const to = nextPart(n) > 1 ? nextPart(n) : p + 1;
+    view.innerHTML = `<div class="result"><h1>${t("partDone")}</h1><p>${R.ok} / ${R.n} ${t("first")}</p>${path(n)}<p class="tools"><button class="btn big" data-go="${n}-${to}">${t("partNext")} ${t("p" + to)}</button><a class="btn quiet" href="#course">${t("pause")}</a></p></div>`;
+    scrollTo(0, 0); return;
+  }
   let msg = "", links = `<a class="btn" href="#course">${t("toCourse")}</a>`;
   if (day) {
     const old = S.days[day], pass = pc >= PASS;
@@ -215,10 +297,11 @@ function endRun() {
       for (const [w] of lines(COURSE[day - 1].words)) if (!S.cards[w]) S.cards[w] = grade(null, !missed.has(w));
     }
     msg = t(pass ? "passed" : "failed");
-    links = pass && day < 30 ? `<a class="btn" href="#day-${day + 1}">${t("nextDay")}</a><a class="btn quiet" href="#course">${t("toCourse")}</a>` : pass ? links : `<button class="btn" data-step="2">${t("s2")}</button><button class="btn quiet" data-step="4">${t("again")}</button>`;
+    links = pass && day < 30 ? `<button class="btn" data-go="${day + 1}-1">${t("nextDay")}</button><a class="btn quiet" href="#course">${t("toCourse")}</a>` : pass ? links : `<button class="btn" data-go="${day}-3">${t("p3")}</button><button class="btn quiet" data-go="${day}-5">${t("again")}</button>`;
   }
   S.run = null; save(); navDraw();
-  box.innerHTML = `<div class="result"><p class="score ${pc >= PASS ? "good" : ""}">${pc}%</p><p>${R.ok} / ${R.n} ${t("first")}</p><p><b>${msg}</b></p><p class="tools">${links}</p>
+  scrollTo(0, 0);
+  view.innerHTML = `<div class="result"><p class="score ${pc >= PASS ? "good" : ""}">${pc}%</p><p>${R.ok} / ${R.n} ${t("first")}</p><p><b>${msg}</b></p><p class="tools">${links}</p>
     ${R.bad.length ? `<h2>${t("missed")}</h2><ul class="examples">${R.bad.map(([a, m]) => `<li>${/[=→"]/.test(a) ? "" : say(a)}<div><b lang="tr">${esc(a)}</b><span class="mean">${esc(L(m))}</span></div></li>`).join("")}</ul>` : ""}</div>`;
 }
 
@@ -226,7 +309,7 @@ function endRun() {
 function reviewPage() {
   const cards = Object.keys(S.cards).filter(k => BY[k]), d = due(S.cards).filter(k => BY[k]), r = S.run?.id === "review";
   view.innerHTML = `<h1>${t("review")}</h1><p>${t("rvHelp")}</p><div id="body"><ul class="stats"><li><b>${d.length}</b> ${t("dueNow")}</li><li><b>${cards.length}</b> ${t("known")}</li></ul>
-    ${!cards.length ? `<p>${t("rvNone")}</p><a class="btn" href="#day-${nextDay() || 1}">${t("start")} ${nextDay() || 1}</a>` : `${d.length ? "" : `<p>${t("rvDone")}</p>`}<p class="tools">${r ? `<button class="btn" id="resume">${t("resume")}</button>` : ""}<button class="btn ${r ? "quiet" : ""}" id="begin">${t(d.length ? "rvStart" : "rvExtra")}</button></p>`}</div>`;
+    ${!cards.length ? `<p>${t("rvNone")}</p><button class="btn" data-go="${nextDay() || 1}-${nextPart(nextDay() || 1)}">${t("start")} ${nextDay() || 1}</button>` : `${d.length ? "" : `<p>${t("rvDone")}</p>`}<p class="tools">${r ? `<button class="btn" id="resume">${t("resume")}</button>` : ""}<button class="btn ${r ? "quiet" : ""}" id="begin">${t(d.length ? "rvStart" : "rvExtra")}</button></p>`}</div>`;
   if (r && $("#resume")) $("#resume").onclick = drawQ;
   if ($("#begin")) $("#begin").onclick = () => {
     const ask = k => { const w = BY[k], b = S.cards[k].b; return b >= 2 ? qType(w) : b === 1 && Math.random() < .5 ? qHear(w, WORDS) : qMean(w, WORDS); };
@@ -304,24 +387,28 @@ function progressPage() {
       const days = {}, cards = {};
       for (const n in d.days) if (COURSE[n - 1]) days[n] = {best: Math.max(0, Math.min(100, +d.days[n].best || 0)), date: String(d.days[n].date), tries: +d.days[n].tries || 1};
       for (const k in d.cards) if (BY[k] && /^\d{4}-\d\d-\d\d$/.test(d.cards[k].d)) cards[k] = {b: Math.max(0, Math.min(6, d.cards[k].b | 0)), d: d.cards[k].d};
-      Object.assign(S, {days, cards, dates: d.dates.map(String), run: null}); save(); route(); note(t("restored"));
+      Object.assign(S, {days, cards, dates: d.dates.map(String), parts: {}, run: null}); save(); route(); note(t("restored"));
     } catch (e) { note(t("bad")); }
   };
   $("#reset").onclick = e => { if (e.target.dataset.sure) { S = {...blank(), lang: S.lang}; save(); route(); } else { e.target.dataset.sure = 1; e.target.textContent = t("sure"); } };
 }
 
 /* ---------- navigation ---------- */
-const PAGES = {course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
+function morePage() {
+  view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
+}
+const TABS = ["course", "review", "phrases", "more"];
+const PAGES = {more: morePage, course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
 let here = "";
 function navDraw() {
   const n = due(S.cards).length;
-  $("#nav").innerHTML = Object.keys(PAGES).map(k => `<a href="#${k}" ${k === here || (k === "course" && here.startsWith("day-")) ? 'aria-current="page"' : ""}>${t(k)}${k === "review" && n ? ` <b>${n}</b>` : ""}</a>`).join("");
+  $("#nav").innerHTML = TABS.map(k => `<a href="#${k}" ${k === here || (k === "more" && !TABS.includes(here) && !here.startsWith("day-")) || (k === "course" && here.startsWith("day-")) ? 'aria-current="page"' : ""}>${t(k)}${k === "review" && n ? ` <b>${n}</b>` : ""}</a>`).join("");
   const cur = $("#nav [aria-current]"); if (cur) $("#nav").scrollLeft = cur.offsetLeft - $("#nav").offsetLeft - 60;
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.lang === S.lang));
   document.documentElement.lang = S.lang ? "ru" : "en";
 }
 function route() {
-  playing = false; Sound.stop();
+  playing = false; Sound.stop(); document.body.className = "";
   const h = location.hash.slice(1), d = /^day-(\d+)$/.exec(h), n = d && +d[1], was = here;
   here = n >= 1 && n <= COURSE.length ? h : PAGES[h] ? h : "course";
   navDraw();
@@ -329,9 +416,10 @@ function route() {
   if (was !== here) scrollTo(0, 0);
 }
 document.addEventListener("click", e => {
-  const s = e.target.closest("[data-say]"), st = e.target.closest("[data-step]"), l = e.target.closest("[data-lang]");
+  const s = e.target.closest("[data-say]"), st = e.target.closest("[data-step]"), l = e.target.closest("[data-lang]"), g = e.target.closest("[data-go]");
+  if (g) return openPart(...g.dataset.go.split("-").map(Number));
   if (s) Sound.say(s.dataset.say, S.slow);
-  if (st && here.startsWith("day-")) { step = +st.dataset.step; playing = false; lessonBody(COURSE[+here.slice(4) - 1]); if ($(".steps").getBoundingClientRect().top < 0) $(".steps").scrollIntoView(); }
+  if (st && here.startsWith("day-")) { step = +st.dataset.step; playing = false; lessonBody(COURSE[+here.slice(4) - 1]); }
   if (l) { S.lang = +l.dataset.lang; save(); route(); }
 });
 addEventListener("hashchange", route);

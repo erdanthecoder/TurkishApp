@@ -6,7 +6,8 @@ and can be installed as an app that also runs offline.
 
 ## What is inside
 
-- **30 lessons** of 15 to 30 minutes: 453 words, one grammar step a day, a dialogue, graded exercises.
+- **30 guided lessons** of five short steps (words, words, grammar, conversation, final check), one thing per
+  screen, with questions right after each new thing. 453 words in all.
   Tests on days 7, 14, 21 and 28, and a 40-question exam on day 30. A day counts as finished at 80%.
 - **Review** with spaced repetition: words come back after 1, 3, 7, 14, 30 and 60 days.
 - **Tenses**: ten tenses with a conjugator for any regular verb, and a writing drill.
