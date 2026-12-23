@@ -23,6 +23,8 @@ and can be installed as an app that also runs offline.
 - **The pace follows the learner**: the gaps shrink or grow with the share of right review answers (last 60). "Extra memory
   help" limits new words to 8 a day and adds an easier rung. Simulated learners with a very weak memory kept 87 to 90% of
   the started items after 150 days instead of 76%; for average ones it made no real difference. Not tested on people.
+- **Level check** ("find my day"): up to 36 questions, stops at the first weak level, marks the earlier days as known and
+  spreads their words over two weeks of review.
 - **Hints** and self-made **memory hooks** for words that slip away.
 - **A daily goal** of 15 or 30 minutes. Review comes first, is limited per day (40 or 80 questions), and the app says when
   to stop. In a simulation (85 to 92% remembered) the 30 lessons took 31 to 36 days at 30 minutes and 78 to 95 at 15.
@@ -30,7 +32,8 @@ and can be installed as an app that also runs offline.
 - **Words** (searchable), **Phrases** for daily life, and a Turkish to **Azerbaijani** guide with false friends.
 - **Speaking is checked**: tap the microphone, say the sentence, and it is compared word by word. The answer is only shown
   after a try or after all hints. On claude.ai it uses Claude's dictation where available, elsewhere the browser's speech
-  recognition (needs internet). The app stores no recording. Without a microphone the sentence is typed. It checks which
+  recognition (needs internet). Where that is missing or stays silent, as on many iPhones, the learner is recorded and
+  compares by ear; the recording stays in the page. The app stores no recording. Without a microphone the sentence is typed. It checks which
   words were understood, not the accent.
 - **Audio** for every word, example, dialogue and phrase (two computer voices). Azerbaijani is spoken by the same Turkish
   voices from Azerbaijani phonemes, so it has an accent. No native speaker has checked it.

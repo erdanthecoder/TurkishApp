@@ -1,13 +1,13 @@
 /* Pages and exercises. Views are addressed by the hash: #course #day-5 #review #tenses #words #phrases #azerbaijani #progress */
 {
-const {lines, norm, check, spoken, shuffle, pick, wordsOf, sentencesOf, synonym, guide, setup, example, readAz, climb, recall, pace, ask, item, strength, card, steps, talks, checkOwn, azQuiz, PARTS, CARDS, grade, due, iso} = Learn;
+const {lines, norm, check, spoken, levelRun, levelOf, shuffle, pick, wordsOf, sentencesOf, synonym, guide, setup, example, readAz, climb, recall, pace, ask, item, strength, card, steps, talks, checkOwn, azQuiz, PARTS, CARDS, grade, due, iso} = Learn;
 const SAYINGS = setup({TALKS, STORIES, AZ, PHRASES, SPEAK, HEAR}, COURSE);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $("#view"), WORDS = wordsOf(COURSE), BY = Object.fromEntries([...SAYINGS, ...WORDS].map(w => [w.tr, w]));
 const PASS = 80, KEY = "turkce30";
 
 /* ---------- saved state (this browser only) ---------- */
-const blank = () => ({v: 1, lang: /^(ru|az|be|kk|ky|uk|uz|tg|tk)/i.test(navigator.language || "") ? 1 : 0, days: {}, cards: {}, dates: [], parts: {}, run: null, slow: false, goal: 30, today: {}, did: {}, hist: [], help: 0, hooks: {}, mic: 0});
+const blank = () => ({v: 1, lang: /^(ru|az|be|kk|ky|uk|uz|tg|tk)/i.test(navigator.language || "") ? 1 : 0, days: {}, cards: {}, dates: [], parts: {}, run: null, slow: false, goal: 30, today: {}, did: {}, hist: [], help: 0, hooks: {}, mic: 0, rec: 0});
 let S = blank();
 try { S = {...S, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -48,6 +48,12 @@ const UI = {
   wasRight: ["I did say it right", "Я сказал(а) верно"], moreHint: ["Another hint", "Ещё подсказка"], tellMe: ["I can't. Tell me", "Не могу. Скажите мне"], typeIt: ["Type it instead", "Написать вместо этого"], nowSay: ["Now say it aloud three times. It will come back soon.", "Теперь скажите это вслух три раза. Скоро фраза вернётся."],
   micAsk: ["Your browser will ask to use the microphone. Choose Allow. Claude's or your browser's speech service turns your voice into text. This app saves no recording.", "Браузер попросит доступ к микрофону. Нажмите «Разрешить». Голос в текст переводит служба Claude или вашего браузера. Приложение ничего не записывает."],
   micOff: ["The microphone doesn't work here. Open the page in Chrome, or say it aloud and type it. The microphone key on a Turkish phone keyboard works too.", "Микрофон здесь не работает. Откройте страницу в Chrome или скажите вслух и напишите. Подойдёт и микрофон на турецкой клавиатуре телефона."], micAgain: ["Please tap the microphone once more.", "Нажмите на микрофон ещё раз."], micBusy: ["Speech recognition isn't answering right now. Try again, or type it.", "Распознавание речи сейчас не отвечает. Попробуйте ещё раз или напишите."],
+  level: ["I know some Turkish: find my day", "Я уже немного знаю: найти мой день"], levelIs: ["Your place to start: day", "Вам стоит начать с дня"], levelNew: ["Start with day 1. That is where the foundations are, and it goes fast if you know some words.", "Начните с дня 1. Там основа, и если вы знаете часть слов, дело пойдёт быстро."],
+  levelWhy: ["You already know enough from the earlier days. They will be marked as known, and their words will come back in review over the next two weeks, so nothing gets lost.", "Материал предыдущих дней вы уже знаете. Они будут отмечены как известные, а их слова вернутся в повторении в ближайшие две недели, чтобы ничего не пропало."], levelGo: ["Start with day", "Начать с дня"], levelStay: ["Keep my place", "Оставить как есть"],
+  recHelp: ["Tap, say it, then tap again", "Нажмите, скажите и нажмите ещё раз"], recOn: ["Recording… tap when you have finished", "Запись… нажмите, когда закончите"], recWhy: ["Your phone or browser can't turn Turkish speech into text here. So record yourself and compare. The recording never leaves this page.", "Ваш телефон или браузер не умеет здесь превращать турецкую речь в текст. Поэтому запишите себя и сравните. Запись не покидает эту страницу."],
+  cmp: ["Compare: the right one, then you", "Сравните: сначала правильно, потом вы"], mine: ["Hear myself", "Послушать себя"], same2: ["I said the same", "Я сказал(а) так же"], auto: ["Let the app check me instead", "Пусть проверит приложение"],
+  micIos: ["The microphone is not allowed. In Safari, tap the button at the left of the address bar, open the website settings and allow the microphone. Or type it here.", "Доступ к микрофону запрещён. В Safari нажмите кнопку слева в адресной строке, откройте настройки веб-сайта и разрешите микрофон. Или напишите здесь."],
+  iosHelp: ["On an iPhone, automatic checking needs Safari itself, not the Home Screen icon, and Dictation switched on: Settings, General, Keyboard, Enable Dictation.", "На iPhone для автоматической проверки нужен сам Safari, а не значок на экране «Домой», и включённая диктовка: Настройки, Основные, Клавиатура, Включение диктовки."],
   mission: ["Use it today", "Скажите это сегодня"], mission2: ["Say this to a real person. One real conversation is worth ten exercises.", "Скажите это живому человеку. Один настоящий разговор стоит десяти упражнений."], did: ["I said it to someone", "Я сказал(а) это кому-то"], didYes: ["Well done! Tomorrow there is a new one.", "Отлично! Завтра будет новая фраза."],
   qrole: ["Role-play. Answer aloud in Turkish", "Сыграйте роль. Ответьте вслух по-турецки"], youSay: ["You say:", "Вы говорите:"],
   walk: ["Listen and repeat", "Слушайте и повторяйте"], walkHelp: ["Hands-free, for walking or cooking. You hear a sentence you have learnt, repeat it aloud in the pause, and hear it once more. Keep the screen on.", "Без рук: на прогулке или на кухне. Вы слышите выученную фразу, повторяете её вслух в паузе и слышите ещё раз. Не выключайте экран."],
@@ -151,12 +157,12 @@ function missionBox() {
 function coursePage() {
   const n = nextDay();
   view.innerHTML = `<section class="hero"><div class="front"><h1>${t("h1")}</h1><p>${t(n ? "lead" : "allDone")}</p>
-    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>` : ""}${todayBox(n)}</div><div class="rest">${n ? path(n) : ""}${n && !partsDone(n).length ? `<p><button class="btn quiet" data-go="${n}-${PARTS}">${t("knowDay")}</button></p>` : ""}</div><div class="side">
+    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>` : ""}${todayBox(n)}${n === 1 ? `<p class="lv"><button class="btn quiet" data-level="1">${t("level")}</button></p>` : ""}</div><div class="rest">${n ? path(n) : ""}${n && !partsDone(n).length ? `<p><button class="btn quiet" data-go="${n}-${PARTS}">${t("knowDay")}</button></p>` : ""}${n > 1 && n < 20 ? `<p><button class="hintbtn" data-level="1">${t("level")}</button></p>` : ""}</div><div class="side">
     <div class="pace"><span>${t("goal")}</span><div class="tabs">${[15, 30].map(g => `<button data-goal="${g}" aria-pressed="${g === S.goal}">${g} ${t("min")}</button>`).join("")}</div><small>${t("goal" + S.goal)}</small></div>
     <div class="pace"><label class="tick"><input type="checkbox" id="help" data-help="1" ${S.help ? "checked" : ""}> ${t("help")}</label><small>${t(S.help ? "helpOn" : "helpOff")}</small></div>${missionBox()}</div>
     <div class="wall">${COURSE.map(x => `<a href="#day-${x.n}" class="tile ${done(x.n) ? "done" : ""} ${x.n === n ? "now" : ""}" aria-label="${t("day")} ${x.n}: ${esc(L(x.title))}">${TILE}<span>${x.n}</span></a>`).join("")}</div></section>
     <h2>${t("plan")}</h2><div class="plan">${[[1, 7], [8, 14], [15, 21], [22, 30]].map(([a, b], i) => `<section><h3>${t("week")} ${i + 1}</h3><ol start="${a}">${COURSE.slice(a - 1, b).map(x =>
-      `<li class="${done(x.n) ? "done" : ""}"><a href="#day-${x.n}">${esc(L(x.title))}</a>${x.test ? ` <small>${t(x.test === 2 ? "exam" : "test")}</small>` : ""}${S.days[x.n] ? ` <small class="pc">${S.days[x.n].best}%</small>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>`;
+      `<li class="${done(x.n) ? "done" : ""}"><a href="#day-${x.n}">${esc(L(x.title))}</a>${x.test ? ` <small>${t(x.test === 2 ? "exam" : "test")}</small>` : ""}${S.days[x.n] && !S.days[x.n].lv ? ` <small class="pc">${S.days[x.n].best}%</small>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>`;
 }
 
 /* ---------- lesson ---------- */
@@ -262,14 +268,24 @@ async function hear(b, box, partial) {
   catch (e) { if (b.isConnected) box.textContent = t({again: "micAgain", busy: "micBusy"}[e] || "micOff"); if (b.isConnected && !Voice.on()) b.dispatchEvent(new Event("off")); return null; }
   finally { b.classList.remove("live"); }
 }
+const own = new Audio(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), noMicText = () => t(ios ? "micIos" : "micOff");
 /* Saying a sentence from memory. The answer is only shown after the learner has said or typed something, or used up the hints. */
 function drawSpeak(R, q) {
   const words = q.tr.split(" "), hints = words.length > 1 ? [`${words[0]} …`, words.map((w, i) => i % 2 ? w.replace(/(?<=^\p{L})\p{L}+/u, "…") : w).join(" ")] : [`${q.tr.slice(0, 2)}…`, `${q.tr.slice(0, Math.ceil(q.tr.length * .6))}…`];
-  let used = 0, typing = !Voice.on();
+  let used = 0, mode = Voice.on() && !S.rec ? "mic" : Voice.canRecord() ? "rec" : "type", mine = "";
   shell(R, q.role ? "qrole" : "qspeak", `${q.said ? `<div class="talk"><div class="bubble">${say(q.said)}<b lang="tr">${esc(q.said)}</b></div></div><p class="hint">${t("youSay")}</p>` : ""}<p class="ask">${esc(L(q.m))}</p>
     <p class="hint" id="clue" lang="tr"></p><div id="shown"></div>`, "");
   if (q.said) Sound.say(q.said, S.slow);
-  const end = good => { score(q, good, q.a); drawQ(); };
+  const end = good => { own.pause(); if (mine) URL.revokeObjectURL(mine); score(q, good, q.a); drawQ(); };
+  // Where speech cannot be recognised: the right sentence, then the learner's own recording, who then judges.
+  const compare = url => {
+    mine = url; $("#shown").innerHTML = "";
+    $("#fb").innerHTML = `<div class="fb same"><p><b>${t("cmp")}</b></p><p class="full" lang="tr">${say(q.tr)}<span>${esc(q.tr)}</span></p><button class="btn quiet" id="me">${t("mine")}</button>
+      <div class="foot"><button class="btn quiet" id="no">${t("notyet")}</button><button class="btn" id="yes">${t("same2")}</button></div></div>`;
+    const me = () => { Sound.stop(); own.src = url; own.play().catch(() => {}); };
+    $("#me").onclick = me; $("#yes").onclick = () => end(true); $("#no").onclick = () => end(false);
+    const b = $("#me"); Sound.say(q.tr, S.slow).then(done => { if (done && b.isConnected) setTimeout(() => b.isConnected && me(), 300); });
+  };
   const result = (good, x, told) => {
     Voice.stop();
     $("#shown").innerHTML = "";
@@ -289,8 +305,10 @@ function drawSpeak(R, q) {
   };
   const controls = x => {
     const help = `<button class="btn quiet" id="hint">${t(used === 0 ? "hint" : used < hints.length ? "moreHint" : "tellMe")}</button>`;
-    $("#fb").innerHTML = typing
-      ? `<p class="hint" id="state">${Voice.on() ? "" : t("micOff")}</p><form id="sf"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qspeak")}"></form><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : help}<button class="btn" form="sf">${t("check")}</button></div>`
+    $("#fb").innerHTML = mode === "rec"
+      ? `<div class="micbox"><button id="mic" class="mic" aria-label="${t("recHelp")}">${mic}</button><p id="state" role="status">${t("recHelp")}</p>${S.rec > 1 ? "" : `<small>${t("recWhy")}</small>`}</div><div class="foot">${help}</div><p class="links"><button class="hintbtn" id="kb">${t("typeIt")}</button><button class="hintbtn" id="auto">${t("auto")}</button></p>${ios ? `<small class="ios" id="ios" hidden>${t("iosHelp")}</small>` : ""}`
+      : mode === "type"
+      ? `<p class="hint" id="state">${Voice.on() || Voice.canRecord() ? "" : noMicText()}</p><form id="sf"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qspeak")}"></form><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : help}<button class="btn" form="sf">${t("check")}</button></div>`
       : `<div class="micbox"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t(x ? "tryAgain" : "speakNow")}</p>${S.mic ? "" : `<small>${t("micAsk")}</small>`}</div><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : ""}${help}</div><button class="hintbtn" id="kb">${t("typeIt")}</button>`;
     if ($("#see")) $("#see").onclick = () => result(false, x);
     if ($("#hint")) $("#hint").onclick = () => {
@@ -298,9 +316,20 @@ function drawSpeak(R, q) {
       if (used >= hints.length) { $("#clue").textContent = ""; return result(false, null, true); }
       $("#clue").textContent = hints[used++]; $("#hint").textContent = t(used < hints.length ? "moreHint" : "tellMe");
     };
-    if ($("#kb")) $("#kb").onclick = () => { Voice.stop(); typing = true; controls(x); };
-    if (typing) { $("#answer").focus({preventScroll: true}); $("#sf").onsubmit = e => { e.preventDefault(); const v = $("#answer").value.trim(); if (v) tried([v]); }; return; }
-    const b = $("#mic"); b.addEventListener("off", () => { typing = true; controls(x); });
+    if ($("#kb")) $("#kb").onclick = () => { Voice.stop(); mode = "type"; controls(x); };
+    if (mode === "type") { $("#answer").focus({preventScroll: true}); $("#sf").onsubmit = e => { e.preventDefault(); const v = $("#answer").value.trim(); if (v) tried([v]); }; return; }
+    const b = $("#mic");
+    if (mode === "rec") {
+      $("#auto").onclick = () => { Voice.stop(); Voice.retry(); S.rec = 0; save(); if (Voice.on()) { mode = "mic"; controls(x); } else if ($("#ios")) $("#ios").hidden = false; else $("#state").textContent = noMicText(); };
+      b.onclick = async () => {
+        if (b.classList.contains("live")) return Voice.stop();
+        Sound.stop(); own.pause(); b.classList.add("live");
+        try { const url = await Voice.record(() => { if (b.isConnected) $("#state").textContent = t("recOn"); }); if (!b.isConnected) { if (url) URL.revokeObjectURL(url); return; } b.classList.remove("live"); if (url) { S.rec = 2; save(); compare(url); } else $("#state").textContent = t("nothing"); }
+        catch (e) { if (b.isConnected) { mode = "type"; controls(x); } }
+      };
+      return;
+    }
+    b.addEventListener("off", () => { if (Voice.canRecord()) { mode = "rec"; S.rec ||= 1; save(); } else mode = "type"; controls(x); });
     b.onclick = async () => { const got = await hear(b, $("#state"), p => { $("#state").innerHTML = `<i lang="tr">${esc(p)}</i>`; }); if (got && got.length) { save(); tried(got); } };
   };
   controls();
@@ -311,7 +340,7 @@ function drawQ() {
   if (CARDS.includes(q.k)) return drawCard(R, q);
   const M = Array.isArray(q.o?.[0]), opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
   const tip = q.tip ? `<p class="hint">${t("tip")} <b lang="tr">${esc(q.a[0])}</b>, ${S.lang ? `${t("letters")} ${norm(q.a).replace(/ /g, "").length}` : `${norm(q.a).replace(/ /g, "").length} ${t("letters")}`}</p>` : "";
-  const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}${Voice.on() && q.k !== "form" ? `<button type="button" id="mic2" aria-label="${t("speakNow")}">${mic}</button>` : ""}</div><p class="hint" id="state2" role="status"></p>${(q.k === "type" || q.k === "cloze") && !q.tip ? `<button type="button" class="hintbtn" id="hint">${t("hint")}</button>` : ""}</form>`;
+  const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}${Voice.on() && !S.rec && q.k !== "form" ? `<button type="button" id="mic2" aria-label="${t("speakNow")}">${mic}</button>` : ""}</div><p class="hint" id="state2" role="status"></p>${(q.k === "type" || q.k === "cloze") && !q.tip ? `<button type="button" class="hintbtn" id="hint">${t("hint")}</button>` : ""}</form>`;
   const dont = `<button type="button" class="btn quiet" id="dont">${t("dont")}</button>`;
   const foot = q.k === "write" ? `<div class="foot"><button type="button" class="btn quiet" id="dont">${t("model")}</button><button class="btn" form="f">${t("check")}</button></div>` : ["type", "form", "cloze"].includes(q.k) ? `<div class="foot">${dont}<button class="btn" form="f">${t("check")}</button></div>` : q.k === "guess" ? `<div class="foot"><button class="btn quiet" id="dont">${t("dontYet")}</button></div>` : q.k === "order" ? `<div class="foot">${dont}<button class="btn" id="ok" disabled>${t("check")}</button></div>` : "";
   let h = "";
@@ -391,6 +420,14 @@ function learnt(R, q, good, full) {
 function score(q, good, full) {
   const R = S.run, firstTry = !q.again;
   if (q.st) return learnt(R, q, good, full);
+  if (R.id === "level") {
+    // No repeats here: it only measures. Enough wrong answers on one level end the run.
+    const l = R.lv?.n === q.lv ? R.lv : R.lv = {n: q.lv, a: 0, r: 0};
+    l.a++; if (good) { l.r++; R.ok++; }
+    R.i++; R.day = levelOf(l.a, l.r, q.lv);
+    if (R.day === null) { if (l.r >= 3 && l.a === 3) { R.q.splice(R.i, 1); } } else R.q.length = R.i;
+    save(); return;
+  }
   if (firstTry && good) R.ok++;
   if (!good) { if (firstTry) R.bad.push([full, q.m || q.a, q.key || q.tr]); // Back after three other questions, and once more at the end.
     R.q.splice(R.i + 4, 0, retry(q, 1)); }
@@ -423,6 +460,7 @@ function answer(r, own) {
 function endRun() {
   const R = S.run, pc = Math.round(100 * R.ok / R.n), step4 = /^day-(\d+)-p(\d)$/.exec(R.id), day = /^day-\d+$/.test(R.id) ? +R.id.slice(4) : 0;
   studied(); tick(); document.body.className = ""; Sound.stop();
+  if (R.id === "level") return levelEnd(R.day || 1);
   const full = minutes() >= S.goal, missed = new Set(R.bad.map(b => b[2]));
   // What a step has taught goes into review, due tomorrow.
   if (step4) for (const q of R.q) { const k = q.key || (q.k === "word" ? q.tr : ""); if (item(k) && !R.got?.[k]) S.cards[k] ||= grade(null, !missed.has(k)); }
@@ -455,6 +493,18 @@ function endRun() {
     ${R.bad.length ? `<h2>${t("missed")}</h2><ul class="examples">${R.bad.map(([a, m]) => `<li>${/[=→"]/.test(a) ? "" : say(a)}<div><b lang="tr">${esc(a)}</b><span class="mean">${esc(L(m))}</span></div></li>`).join("")}</ul>` : ""}</div>`;
 }
 
+function levelEnd(n) {
+  S.run = null; save(); navDraw(); scrollTo(0, 0);
+  const at = nextDay() || 30, ahead = n > at;
+  view.innerHTML = `<div class="result"><h1>${ahead ? `${t("levelIs")} ${n}` : t("partDone")}</h1><p>${ahead ? t("levelWhy") : at > 1 ? `${t("levelIs")} ${at}` : t("levelNew")}</p><p class="tools">${ahead ? `<button class="btn big" id="jump">${t("levelGo")} ${n}</button><a class="btn quiet" href="#course">${t("levelStay")}</a>` : `<a class="btn big" href="#course">${t("toCourse")}</a>`}</p></div>`;
+  if (ahead) $("#jump").onclick = () => {
+    const words = [];
+    for (let d = 1; d < n; d++) if (!done(d)) { S.days[d] = {best: PASS, date: iso(new Date()), tries: 0, lv: 1}; words.push(...lines(COURSE[d - 1].words).map(w => w[0]).filter(w => !S.cards[w])); }
+    // Spread over two weeks, the oldest and most basic words last.
+    words.reverse().forEach((w, i) => { const x = new Date(); x.setDate(x.getDate() + 1 + Math.floor(14 * i / words.length)); S.cards[w] = {i: 4, e: 2.5, n: 0, d: iso(x)}; });
+    save(); openPart(n, nextPart(n));
+  };
+}
 /* ---------- review ---------- */
 function startReview() {
   if (S.run?.id === "review") return drawQ();
@@ -537,7 +587,7 @@ function progressPage() {
       const d = JSON.parse(decodeURIComponent(escape(atob($("#code").value.trim()))));
       if (d.v !== 1 || typeof d.days !== "object" || typeof d.cards !== "object" || !Array.isArray(d.dates)) throw 0;
       const days = {}, cards = {};
-      for (const n in d.days) if (COURSE[n - 1]) days[n] = {best: Math.max(0, Math.min(100, +d.days[n].best || 0)), date: String(d.days[n].date), tries: +d.days[n].tries || 1};
+      for (const n in d.days) if (COURSE[n - 1]) days[n] = {best: Math.max(0, Math.min(100, +d.days[n].best || 0)), date: String(d.days[n].date), tries: +d.days[n].tries || 1, ...(d.days[n].lv ? {lv: 1} : {})};
       for (const k in d.cards) if (item(k) && /^\d{4}-\d\d-\d\d$/.test(d.cards[k].d)) { const c = card(d.cards[k]), num = (x, a, b, or) => Math.max(a, Math.min(b, +x || or)); cards[k] = {i: num(c.i, 0, 365, 0), e: num(c.e, 1.4, 3, 2.5), n: num(c.n, 0, 999, 0), d: c.d}; }
       Object.assign(S, {days, cards, dates: d.dates.map(String), parts: {}, run: null, hist: (Array.isArray(d.hist) ? d.hist : []).slice(-60).map(x => x ? 1 : 0), hooks: Object.fromEntries(Object.entries(d.hooks || {}).filter(([k]) => BY[k]).map(([k, v]) => [k, String(v).slice(0, 120)]))}); save(); route(); note(t("restored"));
     } catch (e) { note(t("bad")); }
@@ -593,6 +643,7 @@ document.addEventListener("click", e => {
   const s = e.target.closest("[data-say]"), st = e.target.closest("[data-step]"), l = e.target.closest("[data-lang]"), g = e.target.closest("[data-go]");
   const same = e.target.closest("a[href^='#']");
   if (same && same.getAttribute("href") === location.hash) route(); // the address does not change, so no hashchange
+  if (e.target.closest("[data-level]")) return S.run?.id === "level" ? drawQ() : startRun("level", levelRun(COURSE));
   if (g) return openPart(...g.dataset.go.split("-").map(Number));
   const go = e.target.closest("[data-goal]"), did = e.target.closest("[data-did]");
   if (e.target.closest("[data-review]")) return startReview();

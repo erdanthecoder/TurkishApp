@@ -190,10 +190,10 @@ function qSentence(s, pool, k) {
    A miss sends the word back to the first rung, so nobody leaves the step without having recalled every word alone.
    With extra memory help there is one more, easier rung and the word returns sooner. */
 const qGuess = w => ({...qMean(w, WORDS), k: "guess", st: "guess"});
-const RUNG = {pick: w => (Math.random() < .5 ? qHear : qMean)(w, WORDS), tip: w => ({...qType(w), tip: 1}), free: w => qType(w)};
+const RUNG = {pick: w => (Math.random() < .5 ? qHear : qMean)(w, WORDS), tip: w => ({...qType(w), tip: 1}), free: (w, known) => !known && qCloze(w) || qType(w)};
 function climb(q, good, help) {
   const w = ITEMS[q.tr].w, way = help ? ["pick", "tip", "free"] : ["tip", "free"];
-  const to = (st, gap, more) => ({gap, q: {...RUNG[st](w), st, miss: q.miss, known: q.known, ...more}});
+  const to = (st, gap, more) => ({gap, q: {...RUNG[st](w, more?.known), st, miss: q.miss, known: q.known, ...more}});
   if (q.st === "guess") return good ? to("free", 3, {known: 1}) : to(way[0], help ? 1 : 2);
   if (!good) return to(way[0], 2, {miss: 1, known: 0});
   return q.st === "free" ? null : to(way[way.indexOf(q.st) + 1], help ? 3 : 5);
@@ -209,6 +209,9 @@ function guide(day, days, part) {
     const w = wordsOf([day]), half = Math.ceil(w.length / 2), mine = part === 1 ? w.slice(0, half) : w.slice(half);
     // Every word starts with a guess. The rest of the way is built while learning, see climb().
     out.push(...mine.map(qGuess));
+    // Words are for speaking: the step ends with two sentences said aloud that use the new words.
+    const seen = new Set(), use = mine.map(example).filter(s => s && s.tr.split(" ").length < 7 && !seen.has(s.tr) && seen.add(s.tr));
+    out.push(...pick(use, 2).map(s => ({...qSpeak(s), day: day.n})));
   }
   if (part === 3) {
     for (const g of day.grammar) {
@@ -233,6 +236,18 @@ function guide(day, days, part) {
   if (part === 6) return storyRun(story(day.n));
   return part === 5 ? lesson(day, days) : out;
 }
+
+/* Finding the right first day. Each level asks four things from its days; the first level with fewer than three right is the place to start. */
+const LEVELS = [[1, 2], [3, 4], [5, 7], [8, 10], [11, 14], [15, 18], [19, 22], [23, 26], [27, 29]];
+function levelRun(days) {
+  return LEVELS.flatMap(([a, b], lv) => {
+    const mine = days.filter(d => d.n >= a && d.n <= b), [x, y, z] = pick(wordsOf(mine).filter(w => w.tr.length > 2), 3);
+    const gap = pick(mine.flatMap(d => lines(d.quiz).map(l => qGap(l, d.n))), 1)[0];
+    return [qMean(x, WORDS), qHear(y, WORDS), gap, {...qType(z), tip: 1}].map(q => ({...q, lv}));
+  });
+}
+/* Level run so far: null while going on, else the day to start with. */
+function levelOf(asked, right, lv) { return right >= 3 ? (lv === LEVELS.length - 1 ? 30 : null) : asked - right > 1 ? LEVELS[lv][0] : null; }
 
 /* Spaced repetition. Card: {i: days until the next look, e: how fast that grows, n: times forgotten, d: "YYYY-MM-DD" when due}.
    Right answers stretch the gap: 1 day, 4 days, then e times longer each time, up to a year.
@@ -259,6 +274,6 @@ const due = (cards, now = new Date()) => { const t = iso(now), late = k => { con
 /* 0 new, 1 settling (a week), 2 firm (a month), 3 long-term (four months and more) */
 const strength = c => { const i = card(c).i; return i < 7 ? 0 : i < 30 ? 1 : i < 120 ? 2 : 3; };
 
-const api = {lines, norm, check, spoken, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, climb, recall, pace, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
+const api = {lines, norm, check, spoken, levelRun, levelOf, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, climb, recall, pace, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Learn = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -212,3 +212,4 @@ aside{border-radius:20px}
 }
 @media(prefers-reduced-motion:reduce){.btn:active,.opt:active,.chip:active{transform:none!important}}
 .box{background:var(--soft);border-radius:20px;padding:20px 22px 26px;margin-bottom:16px!important}.box h2{margin-top:0}
+.fb.same{background:var(--soft);border-color:var(--cobalt)}.links{display:flex;flex-wrap:wrap;gap:0 22px;margin:0}.ios{display:block;color:var(--dim);font-size:15px;padding-bottom:8px}.ios[hidden]{display:none}.lv{margin:18px 0 0}

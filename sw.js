@@ -1,5 +1,5 @@
-/* Offline support: the app and all audio are stored on first visit, then refreshed in the background. */
-const CACHE = "turkce30-v8";
+/* Offline support: the app and all audio are stored on first visit, then kept up to date. */
+const CACHE = "turkce30-v9";
 const CORE = ["./", "index.html", "css/style.css", "js/verbs.js", "js/learn.js", "js/sound.js", "js/voice.js", "js/app.js", "audio/index.js", "manifest.webmanifest",
   "icons/icon-192.png", "fonts/onest-latin.woff2", "fonts/onest-latin-ext.woff2", "fonts/onest-cyrillic.woff2",
   ...["week1", "week2", "week3", "week4", "week5", "extra", "practice"].map(f => `data/${f}.js`)];
@@ -13,11 +13,13 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
 })()));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  // Audio comes from the store. Everything else is fetched fresh, so an update shows at once; offline or slow, the stored copy is used.
   e.respondWith(caches.open(CACHE).then(async c => {
-    const old = await c.match(e.request, {ignoreSearch: true});
-    const fresh = fetch(e.request).then(r => { if (r.status === 200) c.put(e.request, r.clone()); return r; });
+    const old = await c.match(e.request, {ignoreSearch: true}), sound = e.request.url.endsWith(".mp3");
+    if (old && sound) return old;
+    const fresh = fetch(e.request, sound ? {} : {cache: "no-cache"}).then(r => { if (r.status === 200) c.put(e.request, r.clone()).catch(() => {}); return r; });
     if (!old) return fresh;
-    e.waitUntil(fresh.catch(() => {}));
-    return old;
+    fresh.catch(() => {});
+    return Promise.race([fresh.catch(() => old), new Promise(ok => setTimeout(ok, 2500, old))]);
   }));
 });

@@ -58,7 +58,7 @@ test("review can ask everything it holds, with less help as time goes on", () =>
 });
 test("guided parts teach every word and rule before asking about it", () => {
   for (const d of days) {
-    assert.deepEqual([1, 2].flatMap(p => L.guide(d, days, p)).map(x => x.tr), L.lines(d.words).map(w => w[0]));
+    assert.deepEqual([1, 2].flatMap(p => L.guide(d, days, p)).filter(x => x.st === "guess").map(x => x.tr), L.lines(d.words).map(w => w[0]));
     for (let p = 3; p <= 4; p++) for (let i = 0; i < 20; i++) {
       const g = L.guide(d, days, p);
       assert.ok(g.some(x => !L.CARDS.includes(x.k)) && L.CARDS.includes(g[0].k));
@@ -122,4 +122,13 @@ test("speech is compared word by word", () => {
   assert.ok(ok("bir şey değil", "Birşey değil.")); assert.ok(!ok([], "Evet.")); assert.ok(!ok("", "Evet."));
   const x = L.spoken(["bir kilo elma lütfen"], "Bir kilo domates, lütfen."); assert.deepEqual([x.n, x.ok, x.words[2]], [3, false, ["domates,", false]]);
   for (const w of say) assert.ok(ok(w.tr.toLocaleLowerCase("tr").replace(/[.,?!]/g, ""), w.tr), w.tr);
+});
+test("the level check finds the first weak level", () => {
+  const run = L.levelRun(days); assert.equal(run.length, 36);
+  for (const q of run) assert.ok(["mean", "hear", "gap", "type"].includes(q.k) && q.lv >= 0);
+  assert.equal(L.levelOf(1, 0, 2), null); assert.equal(L.levelOf(2, 0, 0), 1); assert.equal(L.levelOf(3, 1, 2), 5); assert.equal(L.levelOf(4, 2, 1), 3);
+  assert.equal(L.levelOf(3, 3, 1), null); assert.equal(L.levelOf(3, 3, 8), 30);
+});
+test("words end in spoken sentences", () => {
+  const n = days.filter(d => L.guide(d, days, 1).some(q => q.k === "speak")).length; assert.ok(n >= 25, n);
 });
