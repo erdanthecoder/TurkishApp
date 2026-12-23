@@ -28,6 +28,10 @@ and can be installed as an app that also runs offline.
   to stop. In a simulation (85 to 92% remembered) the 30 lessons took 31 to 36 days at 30 minutes and 78 to 95 at 15.
 - **Tenses**: ten tenses with a conjugator for any regular verb, and a writing drill.
 - **Words** (searchable), **Phrases** for daily life, and a Turkish to **Azerbaijani** guide with false friends.
+- **Speaking is checked**: tap the microphone, say the sentence, and it is compared word by word. The answer is only shown
+  after a try or after all hints. On claude.ai it uses Claude's dictation where available, elsewhere the browser's speech
+  recognition (needs internet). The app stores no recording. Without a microphone the sentence is typed. It checks which
+  words were understood, not the accent.
 - **Audio** for every word, example, dialogue and phrase (two computer voices). Azerbaijani is spoken by the same Turkish
   voices from Azerbaijani phonemes, so it has an accent. No native speaker has checked it.
 
@@ -52,7 +56,7 @@ To install: on Android or a computer choose "Install app" in Chrome or Edge; on 
 | `data/practice.js` | Situations, stories, Azerbaijani sentences to understand |
 | `js/verbs.js` | Verb conjugator |
 | `js/learn.js` | Answer checking, exercise building, spaced repetition |
-| `js/sound.js`, `js/app.js` | Audio player, pages |
+| `js/sound.js`, `js/voice.js`, `js/app.js` | Audio player, microphone, pages |
 | `audio/` | Generated clips, one pack per day |
 | `tools/` | How the audio is made. Run it again after changing any Turkish text. |
 

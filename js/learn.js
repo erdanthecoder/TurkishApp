@@ -12,6 +12,33 @@ function check(given, want) {
   if (g === w || g.replace(/ /g, "") === w.replace(/ /g, "")) return "ok";
   return plain(given).replace(/ /g, "") === plain(want).replace(/ /g, "") ? "almost" : "no";
 }
+/* Speech recognition writes numbers as digits. */
+const ONES = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"], TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+const number = n => n === 0 ? "sıfır" : [n >= 2000 ? ONES[Math.floor(n / 1000)] : "", n >= 1000 ? "bin" : "", n % 1000 >= 200 ? ONES[Math.floor(n % 1000 / 100)] : "", n % 1000 >= 100 ? "yüz" : "", TENS[Math.floor(n % 100 / 10)], ONES[n % 10]].filter(Boolean).join(" ");
+function edits(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const last = row; row = [i]; for (let j = 1; j <= b.length; j++) row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] !== b[j - 1])); }
+  return row[b.length];
+}
+/* Compares speech with a sentence word by word: {ok, words: [[word, heard?]]}. One wrong letter in a longer word is forgiven,
+   because the recogniser errs too, but not two: istiyorum and istemiyorum are opposites. Any name may stand for Anna. */
+function spoken(texts, want) {
+  const words = want.split(" ").filter(w => norm(w)), flat = s => plain(s.replace(/(\d+)[:.](\d+)/g, "$1 $2").replace(/\d{1,4}/g, n => ` ${number(+n)} `));
+  const near = (a, b) => a === b || (Math.min(a.length, b.length) > 3 && edits(a, b) <= 1);
+  let best = null;
+  for (const t of texts) {
+    const h = flat(t).split(" ").filter(Boolean), all = near(h.join(""), flat(want).replace(/ /g, "")); let at = 0;
+    const got = words.map(w => {
+      const k = plain(w); if (all) return [w, true];
+      if (k === "anna") { const on = at < h.length; at++; return [w, on]; }
+      const i = h.findIndex((x, n) => n >= at && near(x, k)); if (i < 0) return [w, false];
+      at = i + 1; return [w, true];
+    });
+    const n = got.filter(x => x[1]).length;
+    if (!best || n > best.n) best = {n, text: t, ok: n === words.length, words: got};
+  }
+  return best || {n: 0, text: "", ok: false, words: words.map(w => [w, false])};
+}
 const shuffle = (a, rnd = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n, rnd) => shuffle(a, rnd).slice(0, n);
 
@@ -232,6 +259,6 @@ const due = (cards, now = new Date()) => { const t = iso(now), late = k => { con
 /* 0 new, 1 settling (a week), 2 firm (a month), 3 long-term (four months and more) */
 const strength = c => { const i = card(c).i; return i < 7 ? 0 : i < 30 ? 1 : i < 120 ? 2 : 3; };
 
-const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, climb, recall, pace, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
+const api = {lines, norm, check, spoken, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, climb, recall, pace, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Learn = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -114,3 +114,12 @@ test("weak recall shortens the gaps, strong recall stretches them", () => {
   assert.ok(next(.6, 0) < next(.8, 0) && next(.8, 0) < next(.9, 0) && next(.9, 0) < next(1, 0)); assert.ok(next(.9, 1) < next(.9, 0));
   assert.ok(next(0, 1) > 10); assert.equal(L.pace([], 0), 1);
 });
+test("speech is compared word by word", () => {
+  const ok = (h, w) => L.spoken([].concat(h), w).ok;
+  assert.ok(ok("merhaba nasılsınız", "Merhaba, nasılsınız?")); assert.ok(ok("Saat 3 buçuk", "Saat üç buçuk.")); assert.ok(ok("250 lira", "İki yüz elli lira."));
+  assert.ok(ok("benim adım Urmat", "Benim adım Anna.")); assert.ok(!ok("benim adım", "Benim adım Anna."));
+  assert.ok(ok(["bunu istemiyorum", "bunu istiyorum"], "Bunu istiyorum.")); assert.ok(!ok("bunu istemiyorum", "Bunu istiyorum.")); assert.ok(!ok("geliyorsun", "Geliyorum."));
+  assert.ok(ok("bir şey değil", "Birşey değil.")); assert.ok(!ok([], "Evet.")); assert.ok(!ok("", "Evet."));
+  const x = L.spoken(["bir kilo elma lütfen"], "Bir kilo domates, lütfen."); assert.deepEqual([x.n, x.ok, x.words[2]], [3, false, ["domates,", false]]);
+  for (const w of say) assert.ok(ok(w.tr.toLocaleLowerCase("tr").replace(/[.,?!]/g, ""), w.tr), w.tr);
+});
