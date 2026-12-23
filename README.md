@@ -18,6 +18,12 @@ and can be installed as an app that also runs offline.
 - **Review** with adaptive spaced repetition for words, sentences, grammar and Azerbaijani listening. The gap grows from
   1 day to 4 days and then about 2.5 times longer each time, up to a year. Forgotten items return sooner and more often.
   Questions get harder with age: choose, then write with a hint, then write or say it from memory.
+- **New words are recalled, not read**: guess first, see the word only if unknown, write it with a hint, then without,
+  with other words in between. A word leaves the step only after it was written without help. Known words pass quickly.
+- **The pace follows the learner**: the gaps shrink or grow with the share of right review answers (last 60). "Extra memory
+  help" limits new words to 8 a day and adds an easier rung. Simulated learners with a very weak memory kept 87 to 90% of
+  the started items after 150 days instead of 76%; for average ones it made no real difference. Not tested on people.
+- **Hints** and self-made **memory hooks** for words that slip away.
 - **A daily goal** of 15 or 30 minutes. Review comes first, is limited per day (40 or 80 questions), and the app says when
   to stop. In a simulation (85 to 92% remembered) the 30 lessons took 31 to 36 days at 30 minutes and 78 to 95 at 15.
 - **Tenses**: ten tenses with a conjugator for any regular verb, and a writing drill.

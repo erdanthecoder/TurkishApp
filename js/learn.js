@@ -159,20 +159,29 @@ function qSentence(s, pool, k) {
   for (const x of shuffle(pool)) if (out.length < 3 && !out.some(o => o.m[0] === x.m[0] || o.m[1] === x.m[1])) out.push(x);
   return {k, day: s.day, tr: s.tr, a: s.m, o: shuffle(out).map(x => x.m)};
 }
+/* The way of one new word: guess, see it if unknown, then recall it with help, then without, with other words in between.
+   A miss sends the word back to the first rung, so nobody leaves the step without having recalled every word alone.
+   With extra memory help there is one more, easier rung and the word returns sooner. */
+const qGuess = w => ({...qMean(w, WORDS), k: "guess", st: "guess"});
+const RUNG = {pick: w => (Math.random() < .5 ? qHear : qMean)(w, WORDS), tip: w => ({...qType(w), tip: 1}), free: w => qType(w)};
+function climb(q, good, help) {
+  const w = ITEMS[q.tr].w, way = help ? ["pick", "tip", "free"] : ["tip", "free"];
+  const to = (st, gap, more) => ({gap, q: {...RUNG[st](w), st, miss: q.miss, known: q.known, ...more}});
+  if (q.st === "guess") return good ? to("free", 3, {known: 1}) : to(way[0], help ? 1 : 2);
+  if (!good) return to(way[0], 2, {miss: 1, known: 0});
+  return q.st === "free" ? null : to(way[way.indexOf(q.st) + 1], help ? 3 : 5);
+}
+/* How well this person remembers (share of right review answers) sets how fast the gaps grow. The aim is about 9 of 10. */
+const recall = hist => { const h = hist.slice(-60); return (h.reduce((a, b) => a + b, 0) + 9) / (h.length + 10); };
+const pace = (hist, help) => { const x = recall(hist); return (x > .95 ? 1.15 : x >= .87 ? 1 : x >= .8 ? .8 : x >= .7 ? .65 : .5) * (help ? .75 : 1); };
 /* Role-play: you hear one person's line and say the answer of the other from memory. */
 const roles = (l, max) => l.map((x, i) => i && l[i - 1].who !== x.who && {k: "speak", day: x.day, tr: x.tr, m: x.m, a: x.tr, said: l[i - 1].tr, role: 1}).filter(x => x && x.said).filter((x, i, a) => a.length <= max || i % 2 === 0).slice(0, max);
 function guide(day, days, part) {
   const all = wordsOf(days.filter(d => d.n <= Math.max(day.n, 2))), said = sentencesOf(day), out = [];
   if (part <= 2) {
     const w = wordsOf([day]), half = Math.ceil(w.length / 2), mine = part === 1 ? w.slice(0, half) : w.slice(half);
-    // Words are asked right away, then once more from memory after others came in between.
-    let last = part === 2 ? pick(w.slice(0, half), 2) : [];
-    for (const b of split(mine, 4)) {
-      out.push(...b.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, ex: example(x)})));
-      out.push(...shuffle(b).map((x, i) => i % 2 ? qHear(x, all) : qMean(x, all)), ...last.map(x => ({...qType(x), tip: 1})));
-      last = pick(b, 2);
-    }
-    out.push(...shuffle([...last, ...pick(mine.filter(x => !last.includes(x)), 2)]).map(x => ({...qType(x), tip: 1})));
+    // Every word starts with a guess. The rest of the way is built while learning, see climb().
+    out.push(...mine.map(qGuess));
   }
   if (part === 3) {
     for (const g of day.grammar) {
@@ -207,13 +216,13 @@ const plus = (now, n) => { const d = new Date(now); d.setDate(d.getDate() + n); 
 const daysTo = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
 /* Cards from the first version only had a box number b. */
 const card = c => ({i: c.i ?? GAP[c.b] ?? 0, e: c.e ?? 2.5, n: c.n ?? 0, d: c.d});
-function grade(old, right, now = new Date(), rnd = Math.random) {
+function grade(old, right, now = new Date(), rnd = Math.random, speed = 1) {
   if (!old) return {i: right ? 1 : 0, e: 2.5, n: 0, d: plus(now, right ? 1 : 0)};
   const c = card(old);
   if (!right) { const i = c.i >= 20 ? 3 : 1; return {i, e: Math.max(1.4, +(c.e - 0.2).toFixed(2)), n: c.n + 1, d: plus(now, i)}; }
   // An item remembered long after its date has proved a longer gap.
   const kept = c.i + Math.max(0, daysTo(c.d, iso(now)));
-  let i = kept < 1 ? 1 : kept < 4 ? 4 : kept * c.e;
+  let i = kept < 1 ? 1 : kept < 4 ? Math.max(kept + 1, Math.min(4, 4 * speed)) : kept * Math.max(1.25, c.e * speed);
   if (i > 4) i *= 0.92 + rnd() * 0.16; // spreads out words that were learnt on the same day
   i = Math.min(YEAR, Math.round(i));
   return {i, e: Math.min(3, +(c.e + 0.05).toFixed(2)), n: c.n, d: plus(now, i)};
@@ -223,6 +232,6 @@ const due = (cards, now = new Date()) => { const t = iso(now), late = k => { con
 /* 0 new, 1 settling (a week), 2 firm (a month), 3 long-term (four months and more) */
 const strength = c => { const i = card(c).i; return i < 7 ? 0 : i < 30 ? 1 : i < 120 ? 2 : 3; };
 
-const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
+const api = {lines, norm, check, shuffle, pick, wordsOf, synonym, sentencesOf, orderable, lesson, guide, setup, readAz, climb, recall, pace, ask, example, steps, talks, checkOwn, azQuiz, PARTS, CARDS, qMean, qHear, qType, grade, card, strength, due, iso, item: k => ITEMS[k]};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Learn = api;
 })(typeof window !== "undefined" ? window : globalThis);

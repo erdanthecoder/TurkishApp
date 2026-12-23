@@ -1,5 +1,5 @@
 /* Offline support: the app and all audio are stored on first visit, then refreshed in the background. */
-const CACHE = "turkce30-v5";
+const CACHE = "turkce30-v6";
 const CORE = ["./", "index.html", "css/style.css", "js/verbs.js", "js/learn.js", "js/sound.js", "js/app.js", "audio/index.js", "manifest.webmanifest",
   "icons/icon-192.png", "fonts/onest-latin.woff2", "fonts/onest-latin-ext.woff2", "fonts/onest-cyrillic.woff2",
   ...["week1", "week2", "week3", "week4", "week5", "extra", "practice"].map(f => `data/${f}.js`)];

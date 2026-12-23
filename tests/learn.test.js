@@ -58,14 +58,11 @@ test("review can ask everything it holds, with less help as time goes on", () =>
 });
 test("guided parts teach every word and rule before asking about it", () => {
   for (const d of days) {
-    const taught = [1, 2].flatMap(p => L.guide(d, days, p)).filter(x => x.k === "word").map(x => x.tr);
-    assert.deepEqual(taught, L.lines(d.words).map(w => w[0]));
-    for (let p = 1; p <= 4; p++) for (let i = 0; i < 20; i++) {
-      const g = L.guide(d, days, p), seen = new Set();
+    assert.deepEqual([1, 2].flatMap(p => L.guide(d, days, p)).map(x => x.tr), L.lines(d.words).map(w => w[0]));
+    for (let p = 3; p <= 4; p++) for (let i = 0; i < 20; i++) {
+      const g = L.guide(d, days, p);
       assert.ok(g.some(x => !L.CARDS.includes(x.k)) && L.CARDS.includes(g[0].k));
       for (const x of g) {
-        if (x.k === "word") seen.add(x.tr);
-        if (p < 3 && ["mean", "hear", "type"].includes(x.k)) assert.ok(seen.has(x.tr) || (p === 2 && x.k === "type" && d.words.includes(x.tr)));
         if (p > 2 && (x.k === "mean" || x.k === "catch")) for (const l of [0, 1]) assert.equal(new Set(x.o.map(m => m[l])).size, 3);
       }
     }
@@ -100,4 +97,20 @@ test("role-play: the other person speaks first", () => {
     assert.ok(r.length >= 1 && r.length <= 3, `day ${d.n}: ${r.length}`);
     for (const x of r) { const i = l.findIndex((y, n) => y[1] === x.tr && n && l[n - 1][1] === x.said); assert.ok(i > 0 && l[i][0] !== l[i - 1][0]); }
   }
+});
+test("a new word is only finished after it was recalled without help", () => {
+  const g = L.guide(days[0], days, 1)[0];
+  for (const help of [0, 1]) {
+    let q = L.climb(g, false, help).q; const seen = [q.st];
+    while ((q = L.climb(q, true, help)?.q)) seen.push(q.st);
+    assert.deepEqual(seen, help ? ["pick", "tip", "free"] : ["tip", "free"]);
+    const known = L.climb(g, true, help).q; assert.ok(known.st === "free" && known.known && !known.tip);
+    const back = L.climb(known, false, help).q; assert.ok(back.st === (help ? "pick" : "tip") && back.miss && !back.known);
+  }
+});
+test("weak recall shortens the gaps, strong recall stretches them", () => {
+  const h = p => Array.from({length: 60}, (_, i) => i / 60 < p ? 1 : 0), now = new Date(2027, 0, 10), c = {i: 10, e: 2.5, n: 0, d: "2027-01-10"};
+  const next = (p, help) => L.grade(c, true, now, () => .5, L.pace(h(p), help)).i;
+  assert.ok(next(.6, 0) < next(.8, 0) && next(.8, 0) < next(.9, 0) && next(.9, 0) < next(1, 0)); assert.ok(next(.9, 1) < next(.9, 0));
+  assert.ok(next(0, 1) > 10); assert.equal(L.pace([], 0), 1);
 });
