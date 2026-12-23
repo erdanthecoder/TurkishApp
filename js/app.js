@@ -150,8 +150,8 @@ function missionBox() {
 }
 function coursePage() {
   const n = nextDay();
-  view.innerHTML = `<section class="hero"><div class="intro"><h1>${t("h1")}</h1><p>${t(n ? "lead" : "allDone")}</p>
-    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>` : ""}${todayBox(n)}${n ? path(n) : ""}${n && !partsDone(n).length ? `<p><button class="btn quiet" data-go="${n}-${PARTS}">${t("knowDay")}</button></p>` : ""}
+  view.innerHTML = `<section class="hero"><div class="front"><h1>${t("h1")}</h1><p>${t(n ? "lead" : "allDone")}</p>
+    ${n ? `<h2>${t("day")} ${n}: ${esc(L(COURSE[n - 1].title))}</h2>` : ""}${todayBox(n)}</div><div class="rest">${n ? path(n) : ""}${n && !partsDone(n).length ? `<p><button class="btn quiet" data-go="${n}-${PARTS}">${t("knowDay")}</button></p>` : ""}</div><div class="side">
     <div class="pace"><span>${t("goal")}</span><div class="tabs">${[15, 30].map(g => `<button data-goal="${g}" aria-pressed="${g === S.goal}">${g} ${t("min")}</button>`).join("")}</div><small>${t("goal" + S.goal)}</small></div>
     <div class="pace"><label class="tick"><input type="checkbox" id="help" data-help="1" ${S.help ? "checked" : ""}> ${t("help")}</label><small>${t(S.help ? "helpOn" : "helpOff")}</small></div>${missionBox()}</div>
     <div class="wall">${COURSE.map(x => `<a href="#day-${x.n}" class="tile ${done(x.n) ? "done" : ""} ${x.n === n ? "now" : ""}" aria-label="${t("day")} ${x.n}: ${esc(L(x.title))}">${TILE}<span>${x.n}</span></a>`).join("")}</div></section>
@@ -165,7 +165,7 @@ function dayPage(n) {
   const d = COURSE[n - 1];
   if (n !== lastDay) { step = 1; hidden = false; lastDay = n; }
   Sound.load("d" + String(n).padStart(2, "0"));
-  view.innerHTML = `<div class="lesson"><p class="crumb"><a href="#course">${t("course")}</a> · ${t("day")} ${n}</p><h1>${esc(L(d.title))}</h1><p class="goal">${esc(L(d.goal))}</p>
+  view.innerHTML = `<div class="lesson"><header class="band"><p class="crumb"><a href="#course">${t("course")}</a> · ${t("day")} ${n}</p><h1>${esc(L(d.title))}</h1><p class="goal">${esc(L(d.goal))}</p></header>
     <div id="body">${path(n)}${goBtn(n)}</div>
     <section class="notes"><h2>${t("notes")}</h2><p>${t("notesHelp")}</p><div class="steps" role="tablist">${[1, 2, 3].map(i => `<button role="tab" id="step-${i}" aria-selected="${i === step}" data-step="${i}">${t("s" + i)}</button>`).join("")}</div><div id="sheet"></div></section></div>`;
   lessonBody(d);
@@ -563,8 +563,8 @@ async function walk() {
   }
 }
 function practicePage() {
-  view.innerHTML = `<h1>${t("practice")}</h1><section class="rule"><h2>${t("walk")}</h2><p>${t("walkHelp")}</p><button class="btn" id="walk">${t("startNow")}</button></section><section class="rule"><h2>${t("sits")}</h2><p>${t("siHelp")}</p><button class="btn" id="sits">${t("startNow")}</button></section>
-    <section class="rule"><h2>${t("azq")}</h2><p>${t("azqHelp")}</p><button class="btn" id="azq">${t("startNow")}</button></section>
+  view.innerHTML = `<h1>${t("practice")}</h1><section class="rule box"><h2>${t("walk")}</h2><p>${t("walkHelp")}</p><button class="btn" id="walk">${t("startNow")}</button></section><section class="rule box"><h2>${t("sits")}</h2><p>${t("siHelp")}</p><button class="btn" id="sits">${t("startNow")}</button></section>
+    <section class="rule box"><h2>${t("azq")}</h2><p>${t("azqHelp")}</p><button class="btn" id="azq">${t("startNow")}</button></section>
     <section class="rule"><h2>${t("stories")}</h2><p>${t("stHelp")}</p><ul class="more">${STORIES.map(s => `<li><button data-go="${s.n}-6"><b>${esc(L(s.t))}</b><span>${t("day")} ${s.n}</span></button></li>`).join("")}</ul></section>`;
   const upTo = Math.max(3, ...COURSE.filter(d => done(d.n)).map(d => d.n));
   $("#walk").onclick = walk;
