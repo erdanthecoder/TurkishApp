@@ -43,7 +43,7 @@ Open `index.html`, or serve the folder so that it can be installed and used offl
 
     python3 -m http.server 8000     # then open http://localhost:8000
 
-There is no build step. Any static host works. For GitHub Pages: Settings, Pages, Deploy from a branch, root folder.
+There is no build step. Any static host works. On GitHub Pages it is updated by `.github/workflows/pages.yml` after every push (Settings, Pages, Source: GitHub Actions).
 
 To install: on Android or a computer choose "Install app" in Chrome or Edge; on iPhone use Share, "Add to Home Screen" in Safari.
 
