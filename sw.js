@@ -20,7 +20,7 @@ self.addEventListener("message", e => { if (e.data === "sounds" && !busy) { busy
 })().catch(() => {}).then(() => { busy = false; })); } });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || /\.(onnx|wasm)$/.test(u.pathname)) return; // js/ear.js keeps the model itself
+  if (e.request.method !== "GET" || u.origin !== location.origin || e.request.headers.has("range") || /\.(onnx|wasm)$/.test(u.pathname)) return; // js/ear.js keeps the model itself
   const sound = u.pathname.endsWith(".mp3");
   e.respondWith(caches.open(sound ? SOUND : VERSION).then(async c => {
     const old = await c.match(e.request.mode === "navigate" ? "./" : e.request, {ignoreSearch: true}).catch(() => null);

@@ -54,6 +54,7 @@ const UI = {
   cmp: ["Compare: the right one, then you", "Сравните: сначала правильно, потом вы"], mine: ["Hear myself", "Послушать себя"], same2: ["I said the same", "Я сказал(а) так же"],
   micIos: ["The microphone is not allowed. In Safari, tap the button at the left of the address bar, open the website settings and allow the microphone. Or type it here.", "Доступ к микрофону запрещён. В Safari нажмите кнопку слева в адресной строке, откройте настройки веб-сайта и разрешите микрофон. Или напишите здесь."],
   checking: ["Checking…", "Проверяю…"], getting: ["Preparing the app's ear, only this once", "Готовлю распознавание, только один раз"], byEar: ["Compare by ear instead", "Сравнить на слух"], clear: ["Not quite yet. Words that were clear:", "Пока не совсем. Чётких слов:"],
+  soundTap: ["The phone blocked the sound. Tap the speaker once more.", "Телефон заблокировал звук. Нажмите на динамик ещё раз."], soundNet: ["The voice could not be loaded. Check the internet and tap again.", "Голос не загрузился. Проверьте интернет и нажмите ещё раз."],
   micTest: ["Test the microphone", "Проверить микрофон"], mTest: ["If speaking does not work", "Если не получается говорить"], mtHelp: ["Tap the button and say: merhaba", "Нажмите кнопку и скажите: merhaba"], mtAccess: ["Microphone allowed", "Микрофон разрешён"], mtLevel: ["Your voice is loud enough", "Голос достаточно громкий"], mtJudge: ["The app understood you", "Приложение вас поняло"], mtCode: ["If something is not green, send Claude this line:", "Если что-то не зелёное, отправьте Claude эту строку:"],
   mission: ["Use it today", "Скажите это сегодня"], mission2: ["Say this to a real person. One real conversation is worth ten exercises.", "Скажите это живому человеку. Один настоящий разговор стоит десяти упражнений."], did: ["I said it to someone", "Я сказал(а) это кому-то"], didYes: ["Well done! Tomorrow there is a new one.", "Отлично! Завтра будет новая фраза."],
   qrole: ["Role-play. Answer aloud in Turkish", "Сыграйте роль. Ответьте вслух по-турецки"], youSay: ["You say:", "Вы говорите:"],
@@ -618,7 +619,7 @@ function micPage() {
   view.innerHTML = `<h1>${t("micTest")}</h1><p>${t("mtHelp")}</p><div class="micbox test"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t("speakNow")}</p><small>${t("recWhy")}</small></div><ul class="checks" id="checks"></ul><div id="code"></div>`;
   const b = $("#mic"), box = $("#checks"), row = (k, ok, more = "") => box.insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}"><b>${ok ? "✓" : "✗"}</b> ${t(k)} ${more}</li>`);
   const phone = `${(/OS (\d+_\d+)/.exec(navigator.userAgent) || /(Android \d+|Windows|Mac OS X)/.exec(navigator.userAgent) || ["", "?"])[1]}${navigator.standalone || matchMedia("(display-mode: standalone)").matches ? " icon" : " browser"}`;
-  const report = x => { $("#code").innerHTML = `<p>${t("mtCode")}</p><p><b id="line">${esc(`mic v10, ${phone}, ${x}`)}</b></p>`; };
+  const report = x => { $("#code").innerHTML = `<p>${t("mtCode")}</p><p><b id="line">${esc(`mic v12, ${phone}, ${x}`)}</b></p>`; };
   b.onclick = async () => {
     if (b.classList.contains("live")) return Voice.stop();
     box.innerHTML = $("#code").innerHTML = ""; Sound.stop(); b.classList.add("live"); $("#state").textContent = t("recOn");
@@ -694,6 +695,7 @@ if (S.run && !S.run.q.every(knows)) S.run = null;
 if (!LIMIT[S.goal]) S.goal = 30;
 route();
 window.READY = 1;
+addEventListener("soundfail", e => note(`${t(e.detail === "NotAllowedError" ? "soundTap" : "soundNet")} (${e.detail})`));
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) try {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   sw.register("sw.js").catch(() => {});

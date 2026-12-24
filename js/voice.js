@@ -60,7 +60,7 @@ api.record = level => {
   session("play-and-record");
   const ctx = new AC(); if (ctx.state !== "running") ctx.resume().catch(() => {});
   let stream = null, quit = false; end = () => { quit = true; };
-  const off = () => { end = null; if (stream) stream.getTracks().forEach(x => x.stop()); ctx.close().catch(() => {}); session("auto"); };
+  const off = () => { end = null; if (stream) stream.getTracks().forEach(x => x.stop()); ctx.close().catch(() => {}); session("playback"); };
   return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}).then(x => new Promise((ok, no) => {
     stream = x; if (ctx.state !== "running") ctx.resume().catch(() => {});
     const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1), parts = []; let time = 0, last = 0, peak = 0, noise = 1, spoke = false;

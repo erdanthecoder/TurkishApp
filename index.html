@@ -32,7 +32,7 @@
     if (window.READY) return;
     const v = document.getElementById("view");
     v.innerHTML = '<h1>Something is missing<br>Что-то не загрузилось</h1><p>Your progress is safe. / Ваш прогресс сохранён.</p><p><button class="btn big" id="fix">Repair / Исправить</button></p><p id="why"></p>';
-    document.getElementById("why").textContent = "app v11: " + (why || "slow connection");
+    document.getElementById("why").textContent = "app v12: " + (why || "slow connection");
     document.getElementById("fix").onclick = async () => {
       try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* go on */ }
       location.reload();
