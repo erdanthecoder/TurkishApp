@@ -45,3 +45,10 @@ test("every Turkish text has a clip that lies inside its pack", () => {
     assert.equal(name, pack); assert.ok(len > 500 && at + len <= fs.statSync(f).size, text);
   }
 });
+
+test("the offline set holds every file the page loads", () => {
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), sw = fs.readFileSync(root + "/sw.js", "utf8"), html = fs.readFileSync(root + "/index.html", "utf8");
+  const core = new Function("self", "location", "caches", sw.replace(/self\.addEventListener[\s\S]*/, "") + "; return CORE;")({}, {}, {});
+  for (const f of core) if (f !== "./") assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const m of html.matchAll(/(?:src|href)="((?:js|data|css|audio)\/[^"]+)"/g)) assert.ok(core.includes(m[1]), m[1]);
+});

@@ -693,5 +693,12 @@ addEventListener("claude:export", e => { if (here === "words") e.detail.setRows(
 if (S.run && !S.run.q.every(knows)) S.run = null;
 if (!LIMIT[S.goal]) S.goal = 30;
 route();
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+window.READY = 1;
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) try {
+  const sw = navigator.serviceWorker, had = !!sw.controller;
+  sw.register("sw.js").catch(() => {});
+  // A new version has arrived: switch to it now, or as soon as nobody is in the middle of a question.
+  sw.addEventListener("controllerchange", () => { if (!had) return; const go = () => document.body.className === "focus" || $(".live") || $(".walk") ? setTimeout(go, 1500) : location.reload(); go(); });
+  sw.ready.then(r => setTimeout(() => r.active && r.active.postMessage("sounds"), 4000));
+} catch (e) { /* works without */ }
 }

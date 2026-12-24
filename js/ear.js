@@ -5,20 +5,25 @@
 const at = new URL("../voice/", self.location.href).href;
 importScripts(at + "ort.wasm.min.js", at + "tokens.js");
 ort.env.wasm.wasmPaths = at; ort.env.wasm.numThreads = 1; ort.env.logLevel = "error";
-const START = [50258, 50268, 50359, 50363], END = 50257, SIZE = {"encoder.onnx": 10124910, "decoder.onnx": 30727765};
+const START = [50258, 50268, 50359, 50363], END = 50257, SIZE = {"ort-wasm-simd-threaded.wasm": 11210254, "encoder.onnx": 10124910, "decoder.onnx": 30727765}, ALL = 52062929;
 const got = {}, KEYS = Object.keys(TOKENS);
 let ready = null, encoder, decoder;
 
+/* The model files are kept by this worker itself, so that they pass through memory only once. */
 async function file(name) {
-  const r = await fetch(at + name); if (!r.ok) throw new Error(name + " " + r.status);
+  const box = self.caches ? await caches.open("turkce30-ear1").catch(() => null) : null, old = box && await box.match(at + name).catch(() => null);
+  const r = old || await fetch(at + name); if (!r.ok) throw new Error(name + " " + r.status);
   const out = new Uint8Array(SIZE[name]), read = r.body.getReader(); let n = 0;
-  for (;;) { const x = await read.read(); if (x.done) break; out.set(x.value, n); n += x.value.length; got[name] = n; postMessage({loading: Object.values(got).reduce((a, b) => a + b, 0) / 40852675}); }
-  if (n !== SIZE[name]) throw new Error(name + " is incomplete");
+  for (;;) { const x = await read.read(); if (x.done) break; if (n + x.value.length > out.length) throw new Error(name + " is too long"); out.set(x.value, n); n += x.value.length; got[name] = n; if (!old) postMessage({loading: Object.values(got).reduce((a, b) => a + b, 0) / ALL}); }
+  if (n !== SIZE[name]) { if (old) await box.delete(at + name); throw new Error(name + " is incomplete"); }
+  if (box && !old) await box.put(at + name, new Response(out)).catch(() => {});
   return out;
 }
+/* One after the other, to need less memory at a time. */
 const load = () => ready ||= (async () => {
-  const [a, b] = await Promise.all(Object.keys(SIZE).map(file)), o = {executionProviders: ["wasm"]};
-  encoder = await ort.InferenceSession.create(a, o); decoder = await ort.InferenceSession.create(b, o);
+  const o = {executionProviders: ["wasm"]};
+  ort.env.wasm.wasmBinary = (await file("ort-wasm-simd-threaded.wasm")).buffer;
+  encoder = await ort.InferenceSession.create(await file("encoder.onnx"), o); decoder = await ort.InferenceSession.create(await file("decoder.onnx"), o);
 })().catch(e => { ready = null; throw e; });
 
 /* The spectrogram Whisper expects: 80 mel bands, 3000 steps of 10 ms. */
