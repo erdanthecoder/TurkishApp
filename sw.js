@@ -2,7 +2,7 @@
    of two versions never mix. A changed VERSION loads a new set in the background; the page then switches over (see js/app.js).
    The website workflow writes the commit into VERSION and the checksum of the sound files into SOUND.
    Nothing slow may happen while activating: the browser holds back every page load until that is finished. */
-const VERSION = "turkce30-v11", SOUND = "turkce30-sound-1", EAR = "turkce30-ear1";
+const VERSION = "turkce30-v13", SOUND = "turkce30-sound-1", EAR = "turkce30-ear1";
 const CORE = ["./", "index.html", "css/style.css", "js/verbs.js", "js/learn.js", "js/sound.js", "js/voice.js", "js/ear.js", "js/app.js", "audio/index.js", "manifest.webmanifest",
   "voice/tokens.js", "voice/ort.wasm.min.js", "voice/ort-wasm-simd-threaded.mjs", "icons/icon-192.png", "fonts/onest-latin.woff2", "fonts/onest-latin-ext.woff2", "fonts/onest-cyrillic.woff2",
   ...["week1", "week2", "week3", "week4", "week5", "extra", "practice"].map(f => `data/${f}.js`)];
@@ -12,12 +12,8 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("turkce30-") && ![VERSION, SOUND, EAR].includes(k)) await caches.delete(k);
   await self.clients.claim();
 })()));
-/* The page asks for the sound files once it is up and running. One at a time, and only those still missing. */
-let busy = false;
-self.addEventListener("message", e => { if (e.data === "sounds" && !busy) { busy = true; e.waitUntil((async () => {
-  const c = await caches.open(SOUND);
-  for (const a of AUDIO) if (!await c.match(a)) await c.add(a);
-})().catch(() => {}).then(() => { busy = false; })); } });
+/* The page asks for one sound file at a time, when no lesson is running. */
+self.addEventListener("message", e => { if (AUDIO.includes(e.data)) e.waitUntil(caches.open(SOUND).then(async c => { if (!await c.match(e.data)) await c.add(e.data); }).catch(() => {}).then(() => e.ports[0] && e.ports[0].postMessage(1))); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || e.request.headers.has("range") || /\.(onnx|wasm)$/.test(u.pathname)) return; // js/ear.js keeps the model itself

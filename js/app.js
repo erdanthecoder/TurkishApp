@@ -55,7 +55,10 @@ const UI = {
   micIos: ["The microphone is not allowed. In Safari, tap the button at the left of the address bar, open the website settings and allow the microphone. Or type it here.", "Доступ к микрофону запрещён. В Safari нажмите кнопку слева в адресной строке, откройте настройки веб-сайта и разрешите микрофон. Или напишите здесь."],
   checking: ["Checking…", "Проверяю…"], getting: ["Preparing the app's ear, only this once", "Готовлю распознавание, только один раз"], byEar: ["Compare by ear instead", "Сравнить на слух"], clear: ["Not quite yet. Words that were clear:", "Пока не совсем. Чётких слов:"],
   soundTap: ["The phone blocked the sound. Tap the speaker once more.", "Телефон заблокировал звук. Нажмите на динамик ещё раз."], soundNet: ["The voice could not be loaded. Check the internet and tap again.", "Голос не загрузился. Проверьте интернет и нажмите ещё раз."],
-  micTest: ["Test the microphone", "Проверить микрофон"], mTest: ["If speaking does not work", "Если не получается говорить"], mtHelp: ["Tap the button and say: merhaba", "Нажмите кнопку и скажите: merhaba"], mtAccess: ["Microphone allowed", "Микрофон разрешён"], mtLevel: ["Your voice is loud enough", "Голос достаточно громкий"], mtJudge: ["The app understood you", "Приложение вас поняло"], mtCode: ["If something is not green, send Claude this line:", "Если что-то не зелёное, отправьте Claude эту строку:"],
+  noHear: ["I can't hear it", "Я не слышу"], noHear1: ["Does the blue button move? Then the sound is playing: turn the volume up with the buttons on the side, and check that no headphones are connected.", "Синяя кнопка движется? Значит, звук идёт: прибавьте громкость кнопками сбоку и проверьте, не подключены ли наушники."], noHear2: ["Play it another way", "Включить другим способом"], noHear3: ["Show me the text", "Показать текст"],
+  micTest: ["Test sound and microphone", "Проверить звук и микрофон"], mTest: ["If you can't hear, or the app can't hear you", "Если вы не слышите или приложение не слышит вас"], mtSound: ["1. Sound", "1. Звук"], mtMic: ["2. Microphone", "2. Микрофон"], mtTap: ["Tap the button. You should hear: merhaba", "Нажмите кнопку. Вы должны услышать: merhaba"], mtDid: ["Did you hear it?", "Вы услышали?"], yes: ["Yes", "Да"], no: ["No", "Нет"],
+  mtFine: ["Good. The app will always use this way.", "Отлично. Приложение всегда будет использовать этот способ."], mtBoth: ["Both ways are playing, so the phone itself is silent. Turn the volume up with the side buttons. Check Bluetooth headphones. In Safari, open the menu at the left of the address and check that the tab is not muted.", "Звук идёт обоими способами, значит, молчит сам телефон. Прибавьте громкость кнопками сбоку. Проверьте Bluetooth-наушники. В Safari откройте меню слева от адреса и проверьте, не выключен ли звук вкладки."],
+  mtHelp: ["Tap the button and say: merhaba", "Нажмите кнопку и скажите: merhaba"], mtAccess: ["Microphone allowed", "Микрофон разрешён"], mtLevel: ["Your voice is loud enough", "Голос достаточно громкий"], mtJudge: ["The app understood you", "Приложение вас поняло"], mtCode: ["If something is not green, send Claude this line:", "Если что-то не зелёное, отправьте Claude эту строку:"],
   mission: ["Use it today", "Скажите это сегодня"], mission2: ["Say this to a real person. One real conversation is worth ten exercises.", "Скажите это живому человеку. Один настоящий разговор стоит десяти упражнений."], did: ["I said it to someone", "Я сказал(а) это кому-то"], didYes: ["Well done! Tomorrow there is a new one.", "Отлично! Завтра будет новая фраза."],
   qrole: ["Role-play. Answer aloud in Turkish", "Сыграйте роль. Ответьте вслух по-турецки"], youSay: ["You say:", "Вы говорите:"],
   walk: ["Listen and repeat", "Слушайте и повторяйте"], walkHelp: ["Hands-free, for walking or cooking. You hear a sentence you have learnt, repeat it aloud in the pause, and hear it once more. Keep the screen on.", "Без рук: на прогулке или на кухне. Вы слышите выученную фразу, повторяете её вслух в паузе и слышите ещё раз. Не выключайте экран."],
@@ -172,7 +175,6 @@ let step = 1, hidden = false, lastDay = 0;
 function dayPage(n) {
   const d = COURSE[n - 1];
   if (n !== lastDay) { step = 1; hidden = false; lastDay = n; }
-  Sound.load("d" + String(n).padStart(2, "0"));
   view.innerHTML = `<div class="lesson"><header class="band"><p class="crumb"><a href="#course">${t("course")}</a> · ${t("day")} ${n}</p><h1>${esc(L(d.title))}</h1><p class="goal">${esc(L(d.goal))}</p></header>
     <div id="body">${path(n)}${goBtn(n)}</div>
     <section class="notes"><h2>${t("notes")}</h2><p>${t("notesHelp")}</p><div class="steps" role="tablist">${[1, 2, 3].map(i => `<button role="tab" id="step-${i}" aria-selected="${i === step}" data-step="${i}">${t("s" + i)}</button>`).join("")}</div><div id="sheet"></div></section></div>`;
@@ -348,6 +350,7 @@ function drawSpeak(R, q) {
 function drawQ() {
   const R = S.run, q = R.q[R.i];
   if (!q) return endRun();
+  Sound.ready(R.q.slice(R.i, R.i + 6).flatMap(x => [x.tr, x.said, x.s && "az:" + x.s, x.az && (x.both || x.heard) && "az:" + x.az, x.ex?.tr, x.full, ...[x.a].flat().filter(y => typeof y === "string"), ...(x.l || x.e || []).map(y => y.tr)]).filter(Boolean));
   if (CARDS.includes(q.k)) return drawCard(R, q);
   const M = Array.isArray(q.o?.[0]), opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
   const tip = q.tip ? `<p class="hint">${t("tip")} <b lang="tr">${esc(q.a[0])}</b>, ${S.lang ? `${t("letters")} ${norm(q.a).replace(/ /g, "").length}` : `${norm(q.a).replace(/ /g, "").length} ${t("letters")}`}</p>` : "";
@@ -371,6 +374,12 @@ function drawQ() {
   if (q.k === "form") h = `<p class="ask" lang="tr">${esc(q.p)} + ${esc(q.v)}</p><p class="hint">${esc(L(q.m))}</p>${typing}`;
   if (q.k === "order") h = `<p class="hint">${esc(L(q.m))}</p><div class="line" id="line" lang="tr"></div><div class="chips" id="chips" lang="tr"></div>`;
   shell(R, "q" + q.k, h, foot);
+  const blind = {hear: q.tr, catch: q.tr, azcatch: "az:" + q.s}[q.k];
+  if (blind) {
+    $(".stage").insertAdjacentHTML("beforeend", `<details class="nohear"><summary>${t("noHear")}</summary><p>${t("noHear1")}</p><p class="tools"><button class="btn quiet" id="way">${t("noHear2")}</button><button class="btn quiet" id="text">${t("noHear3")}</button></p></details>`);
+    $("#way").onclick = () => { Sound.other(); Sound.say(blind, S.slow); };
+    $("#text").onclick = () => { q.hinted = 1; $("#text").outerHTML = `<b class="shown" lang="${q.k === "azcatch" ? "az" : "tr"}">${esc(blind.replace(/^az:/, ""))}</b>`; };
+  }
   if (q.k === "guess") { Sound.say(q.tr, S.slow); $("#dont").onclick = () => answer("no"); }
   if (q.k === "hear" || q.k === "catch") Sound.say(q.tr, S.slow);
   if (q.sit) Sound.say(q.said, S.slow);
@@ -576,7 +585,6 @@ function wordsPage() {
   wordRows();
 }
 function phrasesPage() {
-  Sound.load("phrases");
   view.innerHTML = `<h1>${t("phrases")}</h1><p>${t("phHelp")}</p><p class="tools">${slowBox()}</p>${PHRASES.map(s => `<section class="rule"><h2>${esc(L(s.t))}</h2><ul class="wordlist">${lines(s.l).map(w => `<li>${say(w[0])}<div><b lang="tr">${esc(w[0])}</b><span class="mean">${esc(w[1 + S.lang])}</span></div>${azBtn(w[3])}</li>`).join("")}</ul></section>`).join("")}`;
   $("#slow").onchange = e => { S.slow = e.target.checked; save(); };
 }
@@ -616,10 +624,13 @@ function morePage() {
 /* Shows which part of speaking fails on this device, and a line that can be reported. */
 function micPage() {
   Voice.stop();
-  view.innerHTML = `<h1>${t("micTest")}</h1><p>${t("mtHelp")}</p><div class="micbox test"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t("speakNow")}</p><small>${t("recWhy")}</small></div><ul class="checks" id="checks"></ul><div id="code"></div>`;
+  view.innerHTML = `<h1>${t("micTest")}</h1><section class="rule box"><h2>${t("mtSound")}</h2><p>${t("mtTap")}</p><p class="tools" id="hearing">${say("merhaba")}<span id="did" hidden>${t("mtDid")} <button class="btn" id="heard1">${t("yes")}</button> <button class="btn quiet" id="heard0">${t("no")}</button></span></p><p id="advice" role="status"></p></section><h2>${t("mtMic")}</h2><p>${t("mtHelp")}</p><div class="micbox test"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t("speakNow")}</p><small>${t("recWhy")}</small></div><ul class="checks" id="checks"></ul><div id="code"></div>`;
+  let noes = 0; $("#hearing .ear").addEventListener("click", () => { $("#did").hidden = false; });
+  $("#heard1").onclick = () => { $("#did").hidden = true; $("#advice").textContent = t("mtFine"); };
+  $("#heard0").onclick = () => { noes++; Sound.other(); $("#advice").textContent = noes > 1 ? t("mtBoth") : ""; Sound.say("merhaba"); };
   const b = $("#mic"), box = $("#checks"), row = (k, ok, more = "") => box.insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}"><b>${ok ? "✓" : "✗"}</b> ${t(k)} ${more}</li>`);
   const phone = `${(/OS (\d+_\d+)/.exec(navigator.userAgent) || /(Android \d+|Windows|Mac OS X)/.exec(navigator.userAgent) || ["", "?"])[1]}${navigator.standalone || matchMedia("(display-mode: standalone)").matches ? " icon" : " browser"}`;
-  const report = x => { $("#code").innerHTML = `<p>${t("mtCode")}</p><p><b id="line">${esc(`mic v12, ${phone}, ${x}`)}</b></p>`; };
+  const report = x => { $("#code").innerHTML = `<p>${t("mtCode")}</p><p><b id="line">${esc(`mic v13, ${phone}, sound ${Sound.way()}, ${x}`)}</b></p>`; };
   b.onclick = async () => {
     if (b.classList.contains("live")) return Voice.stop();
     box.innerHTML = $("#code").innerHTML = ""; Sound.stop(); b.classList.add("live"); $("#state").textContent = t("recOn");
@@ -695,12 +706,21 @@ if (S.run && !S.run.q.every(knows)) S.run = null;
 if (!LIMIT[S.goal]) S.goal = 30;
 route();
 window.READY = 1;
+/* The speaker button shows what the sound is doing. */
+addEventListener("soundstate", e => { for (const b of $$("[data-say]")) if (b.dataset.say === e.detail.text) { b.classList.toggle("loads", e.detail.state === "load"); b.classList.toggle("plays", e.detail.state === "play"); } });
 addEventListener("soundfail", e => note(`${t(e.detail === "NotAllowedError" ? "soundTap" : "soundNet")} (${e.detail})`));
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) try {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   sw.register("sw.js").catch(() => {});
   // A new version has arrived: switch to it now, or as soon as nobody is in the middle of a question.
   sw.addEventListener("controllerchange", () => { if (!had) return; const go = () => document.body.className === "focus" || $(".live") || $(".walk") ? setTimeout(go, 1500) : location.reload(); go(); });
-  sw.ready.then(r => setTimeout(() => r.active && r.active.postMessage("sounds"), 4000));
+  // Voices for offline use: one file at a time, never during a lesson, when the line is needed for the lesson itself.
+  sw.ready.then(async r => {
+    const wait = ms => new Promise(ok => setTimeout(ok, ms)); if (navigator.connection?.saveData) return; await wait(6000);
+    for (const f of [...new Set([`d${String(nextDay() || 1).padStart(2, "0")}`, "phrases", ...COURSE.map(d => `d${String(d.n).padStart(2, "0")}`), "az"])]) {
+      while (document.body.className === "focus" || document.hidden) await wait(4000);
+      const c = new MessageChannel(); const done = new Promise(ok => { c.port1.onmessage = ok; }); (r.active || sw.controller)?.postMessage(`audio/${f}.mp3`, [c.port2]); await Promise.race([done, wait(90000)]);
+    }
+  });
 } catch (e) { /* works without */ }
 }
