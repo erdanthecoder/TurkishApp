@@ -32,8 +32,10 @@ and can be installed as an app that also runs offline.
 - **Words** (searchable), **Phrases** for daily life, and a Turkish to **Azerbaijani** guide with false friends.
 - **Speaking is checked**: tap the microphone, say the sentence, and it is compared word by word. The answer is only shown
   after a try or after all hints. On claude.ai it uses Claude's dictation where available, elsewhere the browser's speech
-  recognition (needs internet). Where that is missing or stays silent, as on many iPhones, the learner is recorded and
-  compares by ear; the recording stays in the page. The app stores no recording. Without a microphone the sentence is typed. It checks which
+  recognition (needs internet). On the iPhone, and where that is missing, the app uses its own
+  ear (`js/ear.js`): the small Whisper model runs on the device and judges how well the recording fits the expected sentence.
+  In a test with computer voices it accepted 97 to 99% of right sentences and 4 to 8% of wrong
+  ones (single words: 89 to 95% and 4 to 6%). Real voices will score lower. The app stores no recording. Without a microphone the sentence is typed. It checks which
   words were understood, not the accent.
 - **Audio** for every word, example, dialogue and phrase (two computer voices). Azerbaijani is spoken by the same Turkish
   voices from Azerbaijani phonemes, so it has an accent. No native speaker has checked it.
@@ -59,6 +61,7 @@ To install: on Android or a computer choose "Install app" in Chrome or Edge; on 
 | `data/practice.js` | Situations, stories, Azerbaijani sentences to understand |
 | `js/verbs.js` | Verb conjugator |
 | `js/learn.js` | Answer checking, exercise building, spaced repetition |
+| `voice/` | Whisper tiny (OpenAI, MIT; ONNX files from the npm package sts-whisper-tiny 1.0.0), onnxruntime-web 1.22.0 (MIT), and the sentences as tokens. After changing sentences run `tools/build_voice.py` |
 | `js/sound.js`, `js/voice.js`, `js/app.js` | Audio player, microphone, pages |
 | `audio/` | Generated clips, one pack per day |
 | `tools/` | How the audio is made. Run it again after changing any Turkish text. |

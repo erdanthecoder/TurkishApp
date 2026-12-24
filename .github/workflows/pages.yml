@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --test tests/*.test.js
-      - run: mkdir site && cp -r index.html manifest.webmanifest sw.js audio css data fonts icons js site/
+      - run: mkdir site && cp -r index.html manifest.webmanifest sw.js audio css data fonts icons js voice site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

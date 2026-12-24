@@ -50,10 +50,11 @@ const UI = {
   micOff: ["The microphone doesn't work here. Open the page in Chrome, or say it aloud and type it. The microphone key on a Turkish phone keyboard works too.", "Микрофон здесь не работает. Откройте страницу в Chrome или скажите вслух и напишите. Подойдёт и микрофон на турецкой клавиатуре телефона."], micAgain: ["Please tap the microphone once more.", "Нажмите на микрофон ещё раз."], micBusy: ["Speech recognition isn't answering right now. Try again, or type it.", "Распознавание речи сейчас не отвечает. Попробуйте ещё раз или напишите."],
   level: ["I know some Turkish: find my day", "Я уже немного знаю: найти мой день"], levelIs: ["Your place to start: day", "Вам стоит начать с дня"], levelNew: ["Start with day 1. That is where the foundations are, and it goes fast if you know some words.", "Начните с дня 1. Там основа, и если вы знаете часть слов, дело пойдёт быстро."],
   levelWhy: ["You already know enough from the earlier days. They will be marked as known, and their words will come back in review over the next two weeks, so nothing gets lost.", "Материал предыдущих дней вы уже знаете. Они будут отмечены как известные, а их слова вернутся в повторении в ближайшие две недели, чтобы ничего не пропало."], levelGo: ["Start with day", "Начать с дня"], levelStay: ["Keep my place", "Оставить как есть"],
-  recHelp: ["Tap, say it, then tap again", "Нажмите, скажите и нажмите ещё раз"], recOn: ["Recording… tap when you have finished", "Запись… нажмите, когда закончите"], recWhy: ["Your phone or browser can't turn Turkish speech into text here. So record yourself and compare. The recording never leaves this page.", "Ваш телефон или браузер не умеет здесь превращать турецкую речь в текст. Поэтому запишите себя и сравните. Запись не покидает эту страницу."],
-  cmp: ["Compare: the right one, then you", "Сравните: сначала правильно, потом вы"], mine: ["Hear myself", "Послушать себя"], same2: ["I said the same", "Я сказал(а) так же"], auto: ["Let the app check me instead", "Пусть проверит приложение"],
+  recHelp: ["Tap and speak", "Нажмите и говорите"], recOn: ["I'm listening. The circle moves with your voice", "Слушаю. Круг движется вместе с голосом"], recWhy: ["Your voice is checked on this device and never sent anywhere. The first time, about 52 MB are loaded once, so use Wi-Fi.", "Голос проверяется прямо на устройстве и никуда не отправляется. В первый раз один раз загрузится около 52 МБ, лучше по Wi-Fi."],
+  cmp: ["Compare: the right one, then you", "Сравните: сначала правильно, потом вы"], mine: ["Hear myself", "Послушать себя"], same2: ["I said the same", "Я сказал(а) так же"],
   micIos: ["The microphone is not allowed. In Safari, tap the button at the left of the address bar, open the website settings and allow the microphone. Or type it here.", "Доступ к микрофону запрещён. В Safari нажмите кнопку слева в адресной строке, откройте настройки веб-сайта и разрешите микрофон. Или напишите здесь."],
-  iosHelp: ["On an iPhone, automatic checking needs Safari itself, not the Home Screen icon, and Dictation switched on: Settings, General, Keyboard, Enable Dictation.", "На iPhone для автоматической проверки нужен сам Safari, а не значок на экране «Домой», и включённая диктовка: Настройки, Основные, Клавиатура, Включение диктовки."],
+  checking: ["Checking…", "Проверяю…"], getting: ["Preparing the app's ear, only this once", "Готовлю распознавание, только один раз"], byEar: ["Compare by ear instead", "Сравнить на слух"], clear: ["Not quite yet. Words that were clear:", "Пока не совсем. Чётких слов:"],
+  micTest: ["Test the microphone", "Проверить микрофон"], mTest: ["If speaking does not work", "Если не получается говорить"], mtHelp: ["Tap the button and say: merhaba", "Нажмите кнопку и скажите: merhaba"], mtAccess: ["Microphone allowed", "Микрофон разрешён"], mtLevel: ["Your voice is loud enough", "Голос достаточно громкий"], mtJudge: ["The app understood you", "Приложение вас поняло"], mtCode: ["If something is not green, send Claude this line:", "Если что-то не зелёное, отправьте Claude эту строку:"],
   mission: ["Use it today", "Скажите это сегодня"], mission2: ["Say this to a real person. One real conversation is worth ten exercises.", "Скажите это живому человеку. Один настоящий разговор стоит десяти упражнений."], did: ["I said it to someone", "Я сказал(а) это кому-то"], didYes: ["Well done! Tomorrow there is a new one.", "Отлично! Завтра будет новая фраза."],
   qrole: ["Role-play. Answer aloud in Turkish", "Сыграйте роль. Ответьте вслух по-турецки"], youSay: ["You say:", "Вы говорите:"],
   walk: ["Listen and repeat", "Слушайте и повторяйте"], walkHelp: ["Hands-free, for walking or cooking. You hear a sentence you have learnt, repeat it aloud in the pause, and hear it once more. Keep the screen on.", "Без рук: на прогулке или на кухне. Вы слышите выученную фразу, повторяете её вслух в паузе и слышите ещё раз. Не выключайте экран."],
@@ -272,14 +273,14 @@ const own = new Audio(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (
 /* Saying a sentence from memory. The answer is only shown after the learner has said or typed something, or used up the hints. */
 function drawSpeak(R, q) {
   const words = q.tr.split(" "), hints = words.length > 1 ? [`${words[0]} …`, words.map((w, i) => i % 2 ? w.replace(/(?<=^\p{L})\p{L}+/u, "…") : w).join(" ")] : [`${q.tr.slice(0, 2)}…`, `${q.tr.slice(0, Math.ceil(q.tr.length * .6))}…`];
-  let used = 0, mode = Voice.on() && !S.rec ? "mic" : Voice.canRecord() ? "rec" : "type", mine = "";
+  let used = 0, mode = Voice.on() && !S.rec && !ios ? "mic" : Voice.canRecord() ? "rec" : "type", mine = "";
   shell(R, q.role ? "qrole" : "qspeak", `${q.said ? `<div class="talk"><div class="bubble">${say(q.said)}<b lang="tr">${esc(q.said)}</b></div></div><p class="hint">${t("youSay")}</p>` : ""}<p class="ask">${esc(L(q.m))}</p>
     <p class="hint" id="clue" lang="tr"></p><div id="shown"></div>`, "");
   if (q.said) Sound.say(q.said, S.slow);
   const end = good => { own.pause(); if (mine) URL.revokeObjectURL(mine); score(q, good, q.a); drawQ(); };
   // Where speech cannot be recognised: the right sentence, then the learner's own recording, who then judges.
   const compare = url => {
-    mine = url; $("#shown").innerHTML = "";
+    $("#shown").innerHTML = "";
     $("#fb").innerHTML = `<div class="fb same"><p><b>${t("cmp")}</b></p><p class="full" lang="tr">${say(q.tr)}<span>${esc(q.tr)}</span></p><button class="btn quiet" id="me">${t("mine")}</button>
       <div class="foot"><button class="btn quiet" id="no">${t("notyet")}</button><button class="btn" id="yes">${t("same2")}</button></div></div>`;
     const me = () => { Sound.stop(); own.src = url; own.play().catch(() => {}); };
@@ -291,22 +292,23 @@ function drawSpeak(R, q) {
     $("#shown").innerHTML = "";
     $("#fb").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><p><b>${t(good ? "right" : told ? "nowSay" : "wrong")}</b></p>${x && x.text && !good ? `<p>${t("iHeard")} <i lang="tr">${esc(x.text)}</i></p>` : ""}
       <p class="full" lang="tr">${say(q.tr)}<span>${x && !good ? x.words.map(([w, on]) => `<span class="${on ? "yes" : "miss"}">${esc(w)}</span>`).join(" ") : esc(q.tr)}</span></p>
-      <div class="foot">${good || told ? "" : `<button class="btn quiet" id="was">${t("wasRight")}</button>`}<button class="btn" id="on">${t("go")}</button></div></div>`;
+      <div class="foot">${mine ? `<button class="btn quiet" id="me">${t("mine")}</button>` : ""}${good || told ? "" : `<button class="btn quiet" id="was">${t("wasRight")}</button>`}<button class="btn" id="on">${t("go")}</button></div></div>`;
     Sound.say(q.tr, S.slow);
     $("#on").onclick = () => end(good); $("#on").focus({preventScroll: true});
     if ($("#was")) $("#was").onclick = () => end(true);
+    if ($("#me")) $("#me").onclick = () => { Sound.stop(); own.src = mine; own.play().catch(() => {}); };
   };
-  const tried = texts => {
-    const x = spoken(texts, q.tr);
+  const tried = texts => judged(spoken(texts, q.tr));
+  const judged = x => {
     if (x.ok) return result(true, x);
     // First an honest report without the answer, then the choice: once more, or see it.
-    $("#shown").innerHTML = `<div class="heard"><p>${t("iHeard")} <i lang="tr">${esc(x.text)}</i></p><p>${t("almostSaid")} <b>${x.n} / ${x.words.length}</b></p></div>`;
+    $("#shown").innerHTML = `<div class="heard">${x.text ? `<p>${t("iHeard")} <i lang="tr">${esc(x.text)}</i></p>` : ""}<p>${t(x.text ? "almostSaid" : "clear")} <b>${x.n} / ${x.words.length}</b></p></div>`;
     controls(x);
   };
   const controls = x => {
     const help = `<button class="btn quiet" id="hint">${t(used === 0 ? "hint" : used < hints.length ? "moreHint" : "tellMe")}</button>`;
     $("#fb").innerHTML = mode === "rec"
-      ? `<div class="micbox"><button id="mic" class="mic" aria-label="${t("recHelp")}">${mic}</button><p id="state" role="status">${t("recHelp")}</p>${S.rec > 1 ? "" : `<small>${t("recWhy")}</small>`}</div><div class="foot">${help}</div><p class="links"><button class="hintbtn" id="kb">${t("typeIt")}</button><button class="hintbtn" id="auto">${t("auto")}</button></p>${ios ? `<small class="ios" id="ios" hidden>${t("iosHelp")}</small>` : ""}`
+      ? `<div class="micbox"><button id="mic" class="mic" aria-label="${t("recHelp")}">${mic}</button><p id="state" role="status">${t("recHelp")}</p>${S.rec > 1 ? "" : `<small>${t("recWhy")}</small>`}</div><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : ""}${help}</div><p class="links"><button class="hintbtn" id="kb">${t("typeIt")}</button><a class="hintbtn" href="#mictest">${t("micTest")}</a></p>`
       : mode === "type"
       ? `<p class="hint" id="state">${Voice.on() || Voice.canRecord() ? "" : noMicText()}</p><form id="sf"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qspeak")}"></form><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : help}<button class="btn" form="sf">${t("check")}</button></div>`
       : `<div class="micbox"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t(x ? "tryAgain" : "speakNow")}</p>${S.mic ? "" : `<small>${t("micAsk")}</small>`}</div><div class="foot">${x ? `<button class="btn quiet" id="see">${t("reveal")}</button>` : ""}${help}</div><button class="hintbtn" id="kb">${t("typeIt")}</button>`;
@@ -320,12 +322,20 @@ function drawSpeak(R, q) {
     if (mode === "type") { $("#answer").focus({preventScroll: true}); $("#sf").onsubmit = e => { e.preventDefault(); const v = $("#answer").value.trim(); if (v) tried([v]); }; return; }
     const b = $("#mic");
     if (mode === "rec") {
-      $("#auto").onclick = () => { Voice.stop(); Voice.retry(); S.rec = 0; save(); if (Voice.on()) { mode = "mic"; controls(x); } else if ($("#ios")) $("#ios").hidden = false; else $("#state").textContent = noMicText(); };
+      if (S.rec > 1) Voice.warm();
       b.onclick = async () => {
         if (b.classList.contains("live")) return Voice.stop();
-        Sound.stop(); own.pause(); b.classList.add("live");
-        try { const url = await Voice.record(() => { if (b.isConnected) $("#state").textContent = t("recOn"); }); if (!b.isConnected) { if (url) URL.revokeObjectURL(url); return; } b.classList.remove("live"); if (url) { S.rec = 2; save(); compare(url); } else $("#state").textContent = t("nothing"); }
-        catch (e) { if (b.isConnected) { mode = "type"; controls(x); } }
+        Sound.stop(); own.pause(); b.classList.add("live"); $("#state").textContent = t("recOn");
+        let got; try { got = await Voice.record(v => b.style.setProperty("--v", v)); } catch (e) { if (b.isConnected) { if (Voice.canRecord()) { b.classList.remove("live"); $("#state").textContent = t("micBusy"); } else { mode = "type"; controls(x); } } return; }
+        if (!b.isConnected) return URL.revokeObjectURL(got.url);
+        b.classList.remove("live"); if (!got.spoke) { URL.revokeObjectURL(got.url); $("#state").textContent = t("nothing"); return; }
+        if (mine) URL.revokeObjectURL(mine); mine = got.url;
+        $("#fb").innerHTML = `<div class="micbox"><p id="state" role="status">${t("checking")}</p><div class="meter"><i id="load" style="width:0"></i></div></div><button class="hintbtn" id="ear">${t("byEar")}</button>`;
+        const here = $("#ear"); here.onclick = () => compare(mine);
+        try {
+          const y = await Voice.judge(got.pcm, q.tr, p => { if (here.isConnected) { $("#state").textContent = `${t("getting")} · ${Math.round(100 * p)}%`; $("#load").style.width = `${100 * p}%`; if (p >= 1) $("#state").textContent = t("checking"); } });
+          S.rec = 2; save(); if (here.isConnected) judged({...y, n: y.words.filter(w => w[1]).length, text: ""});
+        } catch (e) { if (here.isConnected) compare(mine); }
       };
       return;
     }
@@ -340,7 +350,7 @@ function drawQ() {
   if (CARDS.includes(q.k)) return drawCard(R, q);
   const M = Array.isArray(q.o?.[0]), opts = o => `<div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
   const tip = q.tip ? `<p class="hint">${t("tip")} <b lang="tr">${esc(q.a[0])}</b>, ${S.lang ? `${t("letters")} ${norm(q.a).replace(/ /g, "").length}` : `${norm(q.a).replace(/ /g, "").length} ${t("letters")}`}</p>` : "";
-  const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}${Voice.on() && !S.rec && q.k !== "form" ? `<button type="button" id="mic2" aria-label="${t("speakNow")}">${mic}</button>` : ""}</div><p class="hint" id="state2" role="status"></p>${(q.k === "type" || q.k === "cloze") && !q.tip ? `<button type="button" class="hintbtn" id="hint">${t("hint")}</button>` : ""}</form>`;
+  const typing = `${tip}<form id="f"><input id="answer" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t("qtype")}"><div class="keys">${LETTERS.map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}${Voice.on() && !S.rec && !ios && q.k !== "form" ? `<button type="button" id="mic2" aria-label="${t("speakNow")}">${mic}</button>` : ""}</div><p class="hint" id="state2" role="status"></p>${(q.k === "type" || q.k === "cloze") && !q.tip ? `<button type="button" class="hintbtn" id="hint">${t("hint")}</button>` : ""}</form>`;
   const dont = `<button type="button" class="btn quiet" id="dont">${t("dont")}</button>`;
   const foot = q.k === "write" ? `<div class="foot"><button type="button" class="btn quiet" id="dont">${t("model")}</button><button class="btn" form="f">${t("check")}</button></div>` : ["type", "form", "cloze"].includes(q.k) ? `<div class="foot">${dont}<button class="btn" form="f">${t("check")}</button></div>` : q.k === "guess" ? `<div class="foot"><button class="btn quiet" id="dont">${t("dontYet")}</button></div>` : q.k === "order" ? `<div class="foot">${dont}<button class="btn" id="ok" disabled>${t("check")}</button></div>` : "";
   let h = "";
@@ -452,10 +462,13 @@ function answer(r, own) {
   $("#fb").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><p><b>${t(r === "ok" ? "right" : r === "almost" ? "almost" : r === "syn" ? "syn" : "wrong")}</b></p>
     ${line}${q.why ? `<p>${esc(L(q.why))}</p>` : ""}${hook}<button class="btn" id="on">${t("go")}</button></div>`;
   if ($("#hook")) $("#hook").oninput = e => { const v = e.target.value.trim(); if (v) S.hooks[q.tr] = v; else delete S.hooks[q.tr]; save(); };
-  if (clean && Sound.can(full) && (q.k !== "hear" || !good)) Sound.say(full);
-  else if (q.k === "azto") Sound.say("az:" + q.a);
+  let voiced = Promise.resolve();
+  if (clean && Sound.can(full) && (q.k !== "hear" || !good)) voiced = Sound.say(full);
+  else if (q.k === "azto") voiced = Sound.say("az:" + q.a);
   else if (heard && !good) Sound.say("az:" + q.s);
   $("#on").onclick = drawQ; $("#on").focus({preventScroll: true});
+  // A right answer needs no tap: the next question follows once the voice has finished.
+  if (r === "ok" && !q.why) { const b = $("#on"), t0 = Date.now(); b.classList.add("auto"); $("#fb").onpointerdown = () => b.classList.remove("auto"); Promise.race([voiced, new Promise(f => setTimeout(f, 3500))]).then(() => setTimeout(() => { if (!b.isConnected || !b.classList.contains("auto")) return; drawQ(); view.style.pointerEvents = "none"; setTimeout(() => { view.style.pointerEvents = ""; }, 350); }, Math.max(500, 1100 - (Date.now() - t0)))); }
 }
 function endRun() {
   const R = S.run, pc = Math.round(100 * R.ok / R.n), step4 = /^day-(\d+)-p(\d)$/.exec(R.id), day = /^day-\d+$/.test(R.id) ? +R.id.slice(4) : 0;
@@ -597,7 +610,28 @@ function progressPage() {
 
 /* ---------- navigation ---------- */
 function morePage() {
-  view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["practice", "mPractice"], ["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
+  view.innerHTML = `<h1>${t("more")}</h1><p>${t("moreHelp")}</p><ul class="more">${[["practice", "mPractice"], ["tenses", "mTenses"], ["words", "mWords"], ["azerbaijani", "mAz"], ["progress", "mProg"], ["mictest", "mTest"]].map(([k, m]) => `<li><a href="#${k}"><b>${t(k === "mictest" ? "micTest" : k)}</b><span>${t(m)}</span></a></li>`).join("")}</ul>`;
+}
+/* Shows which part of speaking fails on this device, and a line that can be reported. */
+function micPage() {
+  Voice.stop();
+  view.innerHTML = `<h1>${t("micTest")}</h1><p>${t("mtHelp")}</p><div class="micbox test"><button id="mic" class="mic" aria-label="${t("speakNow")}">${mic}</button><p id="state" role="status">${t("speakNow")}</p><small>${t("recWhy")}</small></div><ul class="checks" id="checks"></ul><div id="code"></div>`;
+  const b = $("#mic"), box = $("#checks"), row = (k, ok, more = "") => box.insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}"><b>${ok ? "✓" : "✗"}</b> ${t(k)} ${more}</li>`);
+  const phone = `${(/OS (\d+_\d+)/.exec(navigator.userAgent) || /(Android \d+|Windows|Mac OS X)/.exec(navigator.userAgent) || ["", "?"])[1]}${navigator.standalone || matchMedia("(display-mode: standalone)").matches ? " icon" : " browser"}`;
+  const report = x => { $("#code").innerHTML = `<p>${t("mtCode")}</p><p><b id="line">${esc(`mic v10, ${phone}, ${x}`)}</b></p>`; };
+  b.onclick = async () => {
+    if (b.classList.contains("live")) return Voice.stop();
+    box.innerHTML = $("#code").innerHTML = ""; Sound.stop(); b.classList.add("live"); $("#state").textContent = t("recOn");
+    let got; try { got = await Voice.record(v => b.style.setProperty("--v", v)); } catch (e) { if (b.isConnected) { b.classList.remove("live"); row("mtAccess", false); $("#state").textContent = noMicText(); report(`access ${e && e.name}`); } return; }
+    if (!b.isConnected) return URL.revokeObjectURL(got.url);
+    b.classList.remove("live"); row("mtAccess", true); row("mtLevel", got.spoke, `<button class="hintbtn" id="me">${t("mine")}</button>`);
+    $("#me").onclick = () => { own.src = got.url; own.play().catch(() => {}); };
+    const sound = `level ${got.peak.toFixed(3)}, ${got.rate} Hz, ${(got.pcm.length / 16000).toFixed(1)} s`;
+    if (!got.spoke) { $("#state").textContent = t("nothing"); return report(sound); }
+    $("#state").textContent = t("checking"); const t0 = Date.now();
+    try { const y = await Voice.judge(got.pcm, "merhaba", p => { if (b.isConnected) $("#state").textContent = `${t("getting")} · ${Math.round(100 * p)}%`; }); if (!b.isConnected) return; row("mtJudge", y.ok); $("#state").textContent = t(y.ok ? "right" : "tryAgain"); report(`${sound}, fit ${y.gap.toFixed(2)}, ${((Date.now() - t0) / 1000).toFixed(1)} s`); }
+    catch (e) { if (!b.isConnected) return; row("mtJudge", false); $("#state").textContent = t("micBusy"); report(`${sound}, error ${e.message}`); }
+  };
 }
 /* Hands-free: every sentence twice, with a pause as long as it takes to say it. */
 let walking = 0;
@@ -622,7 +656,7 @@ function practicePage() {
   $("#azq").onclick = () => startRun("azquiz", azQuiz());
 }
 const TABS = ["course", "review", "phrases", "more"];
-const PAGES = {more: morePage, practice: practicePage, course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
+const PAGES = {more: morePage, mictest: micPage, practice: practicePage, course: coursePage, review: reviewPage, tenses: tensesPage, words: wordsPage, phrases: phrasesPage, azerbaijani: azPage, progress: progressPage};
 let here = "";
 function navDraw() {
   const n = reviews().length;

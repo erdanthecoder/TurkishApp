@@ -76,7 +76,7 @@ function lesson(day, days) {
   const gaps = lines(day.quiz).filter((l, i) => day.test || !asked(l, i)).map(l => qGap(l, day.n));
   const src = day.test ? [...past, ...own] : own;
   const w = shuffle(wordsOf(src)), s = shuffle(src.flatMap(sentencesOf).filter(orderable));
-  const n = day.test === 2 ? {gap: 14, mean: 2, hear: 4, type: 9, order: 5} : day.test ? {gap: 9, mean: 2, hear: 3, type: 7, order: 4} : {gap: 0, mean: 2, hear: 2, type: 6, order: 3};
+  const n = day.test === 2 ? {gap: 14, mean: 2, hear: 4, type: 9, order: 5} : day.test ? {gap: 9, mean: 2, hear: 3, type: 7, order: 4} : {gap: 0, mean: 1, hear: 2, type: 4, order: 2};
   if (day.test) gaps.push(...pick(past.flatMap(d => lines(d.quiz).map(l => qGap(l, d.n))), n.gap));
   const take = k => w.splice(0, k);
   return [...take(n.mean).map(x => qMean(x, upTo)), ...take(n.hear).map(x => qHear(x, upTo)), ...shuffle(gaps), ...s.slice(0, n.order).map(qOrder), ...take(n.type).map(qType)];
@@ -138,7 +138,7 @@ const qSpeak = w => ({k: "speak", day: w.day, tr: w.tr, az: w.az, m: w.m, a: w.t
 const qPhrase = w => ({...qSentence(w, SAY, Math.random() < .5 ? "mean" : "catch")});
 function speakRun(n) {
   const w = SAY.filter(x => x.day === n), h = HEARD.filter(x => x.day === n), old = x => x.day < n;
-  return [...w.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, both: 1})), ...shuffle(w).map(qPhrase),
+  return [...w.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, both: 1})), ...pick(w, 1).map(qPhrase),
     ...h.map(x => ({k: "word", tr: x.tr, m: x.m, az: x.az, heard: 1})), ...shuffle(w).map(qSpeak), ...shuffle(h).map(x => qHeard(x, 1)),
     // Older sentences come back, so that they stay ready to use.
     ...pick(SAY.filter(old), 1).map(qSpeak), ...pick(HEARD.filter(old), 1).map(x => qHeard(x, 1))];
@@ -188,14 +188,14 @@ function qSentence(s, pool, k) {
 }
 /* The way of one new word: guess, see it if unknown, then recall it with help, then without, with other words in between.
    A miss sends the word back to the first rung, so nobody leaves the step without having recalled every word alone.
-   With extra memory help there is one more, easier rung and the word returns sooner. */
+   Whoever recalls it straight away is done in three screens. With extra memory help there are two easier rungs first, and the word returns sooner. */
 const qGuess = w => ({...qMean(w, WORDS), k: "guess", st: "guess"});
 const RUNG = {pick: w => (Math.random() < .5 ? qHear : qMean)(w, WORDS), tip: w => ({...qType(w), tip: 1}), free: (w, known) => !known && qCloze(w) || qType(w)};
 function climb(q, good, help) {
-  const w = ITEMS[q.tr].w, way = help ? ["pick", "tip", "free"] : ["tip", "free"];
+  const w = ITEMS[q.tr].w, way = help ? ["pick", "tip", "free"] : ["free"];
   const to = (st, gap, more) => ({gap, q: {...RUNG[st](w, more?.known), st, miss: q.miss, known: q.known, ...more}});
-  if (q.st === "guess") return good ? to("free", 3, {known: 1}) : to(way[0], help ? 1 : 2);
-  if (!good) return to(way[0], 2, {miss: 1, known: 0});
+  if (q.st === "guess") return good ? to("free", 3, {known: 1}) : to(way[0], help ? 1 : 3);
+  if (!good) return to("pick", 2, {miss: 1, known: 0});
   return q.st === "free" ? null : to(way[way.indexOf(q.st) + 1], help ? 3 : 5);
 }
 /* How well this person remembers (share of right review answers) sets how fast the gaps grow. The aim is about 9 of 10. */
@@ -228,9 +228,9 @@ function guide(day, days, part) {
   }
   if (part === 4) {
     const l = lines(day.dialog.l).map(([who, tr, en, ru]) => ({who, tr, m: [en, ru], day: day.n}));
-    const [a, b] = shuffle(l);
-    out.push({k: "chat", h: day.dialog.t, l}, qSentence(a, l, "mean"), qSentence(b, l, "catch"), ...roles(l, 3));
-    out.push(...pick(l.filter(orderable), 1).map(qOrder), ...lines(X.TALKS).filter(x => +x[0] === day.n).map(qTalk), {k: "note", p: day.az}, ...azPairs(wordsOf([day]), all, 2));
+    const [a] = shuffle(l);
+    out.push({k: "chat", h: day.dialog.t, l}, qSentence(a, l, "mean"), ...roles(l, 3));
+    out.push(...lines(X.TALKS).filter(x => +x[0] === day.n).map(qTalk), {k: "note", p: day.az}, ...azPairs(wordsOf([day]), all, 2));
   }
   if (part === 7) return speakRun(day.n);
   if (part === 6) return storyRun(story(day.n));

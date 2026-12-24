@@ -21,7 +21,7 @@ test("synonyms are accepted, unrelated words are not", () => {
 test("every day builds valid exercises", () => {
   for (const d of days) for (let i = 0; i < 100; i++) {
     const q = L.lesson(d, days);
-    assert.ok(q.length >= (d.test === 2 ? 40 : d.test ? 28 : 14), `day ${d.n}: ${q.length}`);
+    assert.ok(q.length >= (d.test === 2 ? 40 : d.test ? 28 : 10), `day ${d.n}: ${q.length}`);
     for (const x of q) {
       if (x.k === "mean") { assert.equal(x.o.filter(o => o[0] === x.a[0]).length, 1); assert.equal(new Set(x.o.map(o => o[0])).size, 4); assert.equal(new Set(x.o.map(o => o[1])).size, 4, x.o.join("/")); }
       if (x.k === "hear") { assert.ok(x.o.includes(x.a)); assert.equal(new Set(x.o).size, 4); }
@@ -103,9 +103,9 @@ test("a new word is only finished after it was recalled without help", () => {
   for (const help of [0, 1]) {
     let q = L.climb(g, false, help).q; const seen = [q.st];
     while ((q = L.climb(q, true, help)?.q)) seen.push(q.st);
-    assert.deepEqual(seen, help ? ["pick", "tip", "free"] : ["tip", "free"]);
+    assert.deepEqual(seen, help ? ["pick", "tip", "free"] : ["free"]);
     const known = L.climb(g, true, help).q; assert.ok(known.st === "free" && known.known && !known.tip);
-    const back = L.climb(known, false, help).q; assert.ok(back.st === (help ? "pick" : "tip") && back.miss && !back.known);
+    const back = L.climb(known, false, help).q; assert.ok(back.st === "pick" && back.miss && !back.known);
   }
 });
 test("weak recall shortens the gaps, strong recall stretches them", () => {
@@ -131,4 +131,9 @@ test("the level check finds the first weak level", () => {
 });
 test("words end in spoken sentences", () => {
   const n = days.filter(d => L.guide(d, days, 1).some(q => q.k === "speak")).length; assert.ok(n >= 25, n);
+});
+test("the app's ear knows every sentence it can be asked to judge", () => {
+  global.self = global.self || {}; require("../voice/tokens.js");
+  for (const d of days) for (const p of L.steps(d.n)) for (let i = 0; i < 4; i++) for (const q of L.guide(d, days, p)) if (q.k === "speak") assert.ok(self.TOKENS[q.tr], q.tr);
+  for (const w of say) assert.ok(self.TOKENS[w.tr], w.tr);
 });
