@@ -43,7 +43,7 @@ A|Çox yaxşı. Saat altıda gözləyərik.|Very good. We'll expect you at six.|
 note: ["A guest brings sweets, never comes with empty hands. At the table you will be offered more again and again: **Yeyin, utanmayın!** A polite end is **Çox sağ olun, doydum**, thank you, I'm full.",
 "Гость приносит сладости и не приходит с пустыми руками. За столом вам будут предлагать ещё и ещё: **Yeyin, utanmayın!** Вежливый конец: **Çox sağ olun, doydum**, спасибо, я сыт."],
 quiz: `
-Çay iç___?|ərsiniz,arsınız,ərsən deyil|Would you like some tea?|Выпьете чаю?|After i comes -ər.|После i идёт -ər.
+Çay iç___?|ərsiniz,arsınız,ərsən|Would you like some tea?|Выпьете чаю?|After i comes -ər.|После i идёт -ər.
 Mən sənə kömək ed___.|ərəm,aram,ər|I'll help you.|Я тебе помогу.|I: -ərəm.|Я: -ərəm.
 O, ət ye___.|məz,mərəm,maz|He doesn't eat meat (ever).|Он не ест мяса (никогда).|He, no: -məz.|Он, отрицание: -məz.
 Biz şirniyyat gətir___.|ərik,ərsiniz,arıq|We'll bring sweets.|Мы принесём сладости.|We: -ərik.|Мы: -ərik.
@@ -232,7 +232,7 @@ note: ["**Gəl** before a suggestion is not come here, it is come on: **Gəl ged
 quiz: `
 Gəl kinoya ged___.|ək,aq,im|Let's go to the cinema.|Давай пойдём в кино.|Let's, after e: -ək.|Давай, после e: -ək.
 Birlikdə mahnı oxu___.|yaq,aq,yək|Let's sing a song together.|Давай споём вместе.|After a vowel comes y.|После гласной вставляется y.
-Pəncərəni aç___?|ım,im,aq deyil|Shall I open the window?|Открыть окно?|Shall I, after a: -ım.|Мне, после a: -ım.
+Pəncərəni aç___?|ım,im,aq|Shall I open the window?|Открыть окно?|Shall I, after a: -ım.|Мне, после a: -ım.
 Qoy uşaq oyna___.|sın,sin,yaq|Let the child play.|Пусть ребёнок играет.|Let him, after a: -sın.|Пусть, после a: -sın.
 Yeni eviniz mübarək ol___!|sun,sın,sün|Congratulations on your new home!|Поздравляю с новым домом!|After o comes -sun.|После o идёт -sun.
 Saat altıda görüş___.|ək,aq,sin|Let's meet at six.|Встретимся в шесть.|Let's, after ü: -ək.|Давай, после ü: -ək.`,
@@ -404,12 +404,12 @@ A|Az-az. Amma külək əsəndə çox soyuq olur!|Rarely. But when the wind blows
 note: ["Turkish trap: **yaz** is **spring** here and **yay** is **summer**. In Turkish yaz is summer. **Novruz**, on 20 and 21 March, is the biggest feast: people say **Novruz bayramınız mübarək!**",
 "Ловушка для знающих турецкий: здесь **yaz** это **весна**, а **yay** это **лето**. В турецком yaz значит «лето». **Novruz**, 20 и 21 марта, главный праздник: говорят **Novruz bayramınız mübarək!**"],
 quiz: `
-Yağış yağ___, evdə qalarıq.|sa,anda deyil,sə|If it rains, we'll stay at home.|Если пойдёт дождь, останемся дома.|If, after a: -sa.|Если, после a: -sa.
+Yağış yağ___, evdə qalarıq.|sa,sə,dı|If it rains, we'll stay at home.|Если пойдёт дождь, останемся дома.|If, after a: -sa.|Если, после a: -sa.
 Külək əs___ soyuq olur.|əndə,anda,ib|When the wind blows it gets cold.|Когда дует ветер, становится холодно.|When, after ə: -əndə.|Когда, после ə: -əndə.
 Mən heç vaxt qar gör___.|məmişəm,mamışam,müşəm|I have never seen snow.|Я никогда не видел снега.|Never needs no: -məmişəm.|С «никогда» нужно отрицание: -məmişəm.
-Gəl bir qəhvə iç___.|ək,aq,im deyil|Come on, let's have a coffee.|Давай выпьем кофе.|Let's, after i: -ək.|Давай, после i: -ək.
+Gəl bir qəhvə iç___.|ək,aq,sin|Come on, let's have a coffee.|Давай выпьем кофе.|Let's, after i: -ək.|Давай, после i: -ək.
 Öyrən___ üçün hər gün danışıram.|mək,maq,ib|I speak every day in order to learn.|Я говорю каждый день, чтобы научиться.|To do, after ə: -mək.|Делать, после ə: -mək.
-Yayda dənizə ged___, çünki istidir.|ərik,arıq,ək idi|In summer we go to the sea because it is hot.|Летом мы ездим на море, потому что жарко.|We usually do, after e: -ərik.|Мы обычно, после e: -ərik.`,
+Yayda dənizə ged___, çünki istidir.|ərik,arıq,dik|In summer we go to the sea because it is hot.|Летом мы ездим на море, потому что жарко.|We usually do, after e: -ərik.|Мы обычно, после e: -ərik.`,
 talk: `
 c|A colleague offers you coffee late in the evening.|Коллега поздно вечером предлагает кофе.|Qəhvə içərsən?|Yox, sağ ol, içsəm, yata bilmərəm.|No thanks, if I drink it I can't sleep.|Нет, спасибо, если выпью, не усну.|Hə, qəhvə yatıb.|Yayda isti olur.
 w|Someone asks which season you like and why. Answer with a reason.|Вас спрашивают, какое время года вам нравится и почему. Ответьте с причиной.|Hansı fəsil xoşunuza gəlir?|Yaz, çünki hava gözəldir. / Yay, çünki dənizə gedirik. / Yaz xoşuma gəlir.|Spring, because the weather is lovely.|Весна, потому что погода прекрасная.|yaz~yay~payiz~qis`,

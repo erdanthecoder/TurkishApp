@@ -45,7 +45,7 @@ note: ["**Olar** and **olmaz** solve half of daily life: may I, yes you may, no 
 "**Olar** и **olmaz** решают половину повседневных дел: можно, можно, нельзя. Мягкое «нет» звучит как **Vallah, bilmirəm**, честно говоря, не знаю, и часто это отказ."],
 quiz: `
 Mən üz___ bilirəm.|ə,a,yə|I can swim.|Я умею плавать.|After ü comes ə.|После ü идёт ə.
-O, bu gün gələ bil___.|mir,mır,ir deyil|She can't come today.|Сегодня она не может прийти.|No: bilmir.|Отрицание: bilmir.
+O, bu gün gələ bil___.|mir,mır,mur|She can't come today.|Сегодня она не может прийти.|No: bilmir.|Отрицание: bilmir.
 Burada otur___ bilərəm?|a,ə,ya|May I sit here?|Можно здесь сесть?|After u comes a.|После u идёт a.
 Kartla ödə___ bilərəm?|yə,ə,ya|May I pay by card?|Можно заплатить картой?|After a vowel comes y.|После гласной вставляется y.
 Dünən yata bil___.|mədim,mirəm,mərəm|I couldn't sleep yesterday.|Вчера я не мог спать.|Yesterday needs the past.|Вчера требует прошедшего.
@@ -113,7 +113,7 @@ Siz bu ərizəni doldur___.|malısınız,məlisiniz,malıyam|You must fill in th
 Mən___ pasport lazımdır.|ə,i,də|I need a passport.|Мне нужен паспорт.|Needed to me: mənə.|Нужно мне: mənə.
 Tələsmək lazım ___.|deyil,yox,yoxdur|There is no need to hurry.|Спешить не нужно.|Not needed: lazım deyil.|Не нужно: lazım deyil.
 Biz işi bitir___.|məliyik,malıyıq,məliyəm|We must finish the work.|Мы должны закончить работу.|We: -məliyik.|Мы: -məliyik.
-Onu unut___san.|mamalı,məməli,malı deyil|You must not forget it.|Ты не должен это забывать.|Must not, after u: -mamalı.|Не должен, после u: -mamalı.`,
+Onu unut___san.|mamalı,məməli,mumalı|You must not forget it.|Ты не должен это забывать.|Must not, after u: -mamalı.|Не должен, после u: -mamalı.`,
 talk: `
 c|At the counter the clerk looks up.|Служащий за окном смотрит на вас.|Buyurun, sizə nə lazımdır?|Mənə bu sənəd lazımdır.|I need this document.|Мне нужен этот документ.|Mən sənəd deyiləm.|Dünən lazımdır.
 w|It is late and you are visiting. Say that you must go.|Уже поздно, вы в гостях. Скажите, что вам пора идти.|Bir çay da için!|Sağ olun, getməliyəm. / Çox sağ olun, artıq getməliyəm. / Getməliyəm.|Thank you, I must go.|Спасибо, мне пора идти.|getmeliyem`,

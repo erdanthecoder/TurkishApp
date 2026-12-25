@@ -114,7 +114,7 @@ quiz: `
 Dünən mən xəstə ___.|idim,idi,idin|I was ill yesterday.|Вчера я болел.|I was: idim.|Я был: idim.
 Evdə süd ___ idi.|yox,deyil,yoxdur|There was no milk at home.|Дома не было молока.|There was not: yox idi.|Не было: yox idi.
 Sən gələndə biz yemək ye___.|yirdik,irdik,yırdıq|When you came we were eating.|Когда ты пришёл, мы ели.|After a vowel comes y.|После гласной вставляется y.
-Onlar hər yay kəndə ged___.|irdilər,irlər idi,ırdılar|They used to go to the village every summer.|Они каждое лето ездили в деревню.|They used to: -irdilər.|Они бывало: -irdilər.
+Onlar hər yay kəndə ged___.|irdilər,ırdılar,irdik|They used to go to the village every summer.|Они каждое лето ездили в деревню.|They used to: -irdilər.|Они бывало: -irdilər.
 Mən bunu bil___.|mirdim,mırdım,mədin|I didn't know this.|Я этого не знал.|I wasn't aware: -mirdim.|Я не знал: -mirdim.
 Babamın üç iti ___ idi.|var,yoxdur,olur|My grandfather had three dogs.|У дедушки было три собаки.|Had: var idi.|Было: var idi.`,
 talk: `

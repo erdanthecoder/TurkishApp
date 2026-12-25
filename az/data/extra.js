@@ -31,7 +31,6 @@ pul|money~деньги|postage stamp~почтовая марка
 danışmaq|to speak~говорить|to ask for advice~советоваться
 tapmaq|to find~находить|to worship~поклоняться
 kənd|village~деревня|city (kent)~город (kent)
-bacarmaq|to be able~уметь|to succeed~добиться успеха
 dayanmaq|to stop, to stand~останавливаться, стоять|to endure, to lean~терпеть, опираться`;
 
 /* Short stories on ordinary days. The weekly test days carry their own. */
@@ -54,7 +53,7 @@ Bir qadın ondan soruşur: bu avtobus metroya gedir?|A woman asks him: does this
 Murad deyir: yox, beş nömrə gedir.|Murad says: no, number five goes there.|Мурад говорит: нет, идёт пятый номер.
 Qadın başqa avtobusa minir.|The woman gets on another bus.|Женщина садится в другой автобус.
 Murad pəncərədən baxır və gülür.|Murad looks from the window and laughs.|Мурад смотрит в окно и смеётся.
-O, düz deyil: beş nömrə də metroya getmir!|He is wrong: number five doesn't go to the metro either!|Он не прав: пятый тоже не идёт до метро!
+Bu, düz deyil: beş nömrə də metroya getmir!|He is wrong: number five doesn't go to the metro either!|Он не прав: пятый тоже не идёт до метро!
 Metro o tərəfdədir, piyada beş dəqiqə.|The metro is that way, five minutes on foot.|Метро в той стороне, пять минут пешком.`, `
 Murad harada gözləyir?|dayanacaqda|metroda|evdə|Where is Murad waiting?|Где ждёт Мурад?
 Qadın hara gedir?|metroya|bazara|evə|Where is the woman going?|Куда едет женщина?

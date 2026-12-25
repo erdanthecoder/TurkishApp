@@ -176,7 +176,7 @@ function checkOwn(text, q) {
 }
 /* For those who know some Turkish: "bridge" Turkish word -> Azerbaijani, "trap" same word, other meaning. */
 function bridge(traps) {
-  const list = WORDS.filter(w => plain(w.tk) !== plain(w.tr)), out = [];
+  const list = WORDS.filter(w => !w.tk.split(/[,(]/).some(x => plain(x.trim()) === plain(w.tr))), out = [];
   for (const w of pick(list, 8)) {
     const o = [w]; for (const x of shuffle(list)) if (o.length < 3 && !o.some(y => shares(y, x) || norm(y.tk) === norm(x.tk)) && isVerb(x.tr) === isVerb(w.tr)) o.push(x);
     out.push({k: "bridge", day: w.day, s: w.tk, a: w.tr, tr: w.tr, m: w.m, o: shuffle(o).map(x => x.tr)});
