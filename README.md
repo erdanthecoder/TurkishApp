@@ -4,6 +4,8 @@ A one-month Turkish course for beginners, explained in English and Russian, with
 people say the same things in Azerbaijan. No sign-in, no server, no tracking. It works as a website
 and can be installed as an app that also runs offline.
 
+The folder [`az/`](az/README.md) holds a second, separate app: **Azerbaijani in 40 days**.
+
 ## What is inside
 
 - **30 guided lessons** of short steps, one thing per screen, with questions right after each new thing:

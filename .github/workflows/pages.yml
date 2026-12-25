@@ -19,9 +19,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: node --test tests/*.test.js
-      - run: mkdir site && cp -r index.html manifest.webmanifest sw.js audio css data fonts icons js voice site/
+      - run: node --test tests/*.test.js az/tests/*.test.js
+      - run: mkdir site && cp -r index.html manifest.webmanifest sw.js audio css data fonts icons js voice site/ && cp -r az site/ && rm -r site/az/tests site/az/tools
       - run: sed -i "s/turkce30-v[0-9]*/turkce30-${GITHUB_SHA}/; s/turkce30-sound-1/turkce30-sound-$(cat audio/*.mp3 | sha1sum | cut -c1-12)/" site/sw.js && head -8 site/sw.js && grep -q "$GITHUB_SHA" site/sw.js
+      - run: sed -i "s/azerice40-v[0-9]*/azerice40-${GITHUB_SHA}/; s/azerice40-sound-1/azerice40-sound-$(cat az/audio/*.mp3 | sha1sum | cut -c1-12)/" site/az/sw.js && grep -q "$GITHUB_SHA" site/az/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

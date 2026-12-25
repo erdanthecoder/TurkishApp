@@ -131,7 +131,7 @@ words: `
 əgər|if|если|eğer
 olmaq|to be, to become|быть, становиться|olmak
 istifadə etmək|to use|пользоваться|kullanmak
-kömək lazım olsa|if help is needed|если понадобится помощь|yardım gerekirse
+şərt|condition, term|условие|şart
 səhv|mistake, wrong|ошибка, неправильный|hata, yanlış
 düzgün|correct, properly|правильный, правильно|doğru
 itmək|to be lost|теряться|kaybolmak

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Azerbaijani in 40 days</title>
+<meta name="description" content="A free 40-day Azerbaijani course for beginners, explained in English and Russian. Words, grammar, dialogues, listening, dictation, speaking and long-term review, with audio.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d4d44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#course">Azərbaycanca 40</a>
+    <nav id="nav" class="scroll"></nav>
+    <div class="lang" role="group" aria-label="Language / Язык">
+      <button id="lang-en" data-lang="0">EN</button><button id="lang-ru" data-lang="1">RU</button>
+    </div>
+  </div>
+</header>
+<main id="view" class="wrap" tabindex="-1"><p>Azerbaijani in 40 days. Loading… / Азербайджанский за 40 дней. Загрузка…</p></main>
+<div id="note" role="status" aria-live="polite"></div>
+<script>
+/* If the app has not started after 12 seconds, say why and offer a repair. The repair clears stored files, never the progress. */
+{
+  let why = "";
+  addEventListener("error", e => { why ||= e.message || (e.target && (e.target.src || e.target.href)) || "?"; }, true);
+  setTimeout(() => {
+    if (window.READY) return;
+    const v = document.getElementById("view");
+    v.innerHTML = '<h1>Something is missing<br>Что-то не загрузилось</h1><p>Your progress is safe. / Ваш прогресс сохранён.</p><p><button class="btn big" id="fix">Repair / Исправить</button></p><p id="why"></p>';
+    document.getElementById("why").textContent = "az app v1: " + (why || "slow connection");
+    document.getElementById("fix").onclick = async () => {
+      try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) if (k.startsWith("azerice40-")) await caches.delete(k); } catch (e) { /* go on */ }
+      location.reload();
+    };
+  }, 12000);
+}
+</script>
+<script>window.AZ40 = 1; window.COURSE = []; window.DAY = d => COURSE.push(d);</script>
+<script src="data/week1.js"></script>
+<script src="data/week2.js"></script>
+<script src="data/week3.js"></script>
+<script src="data/week4.js"></script>
+<script src="data/week5.js"></script>
+<script src="data/week6.js"></script>
+<script src="data/extra.js"></script>
+<script src="audio/index.js"></script>
+<script src="js/verbs.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 1. node tools/list_audio.js > list.json
 2. python tools/build_audio.py takes list.json CACHE VOICES ASR SHARD SHARDS   (run all shards in parallel)
 3. python tools/build_audio.py pack  list.json CACHE
+For the Azerbaijani app: node az/tools/list_audio.js > list.json, and pack list.json CACHE az/audio
 
 VOICES holds the unpacked vits-piper-tr_TR-fahrettin-medium and vits-piper-tr_TR-fettah-medium
 (both trained on CC0 datasets) and ASR the unpacked sherpa-onnx-whisper-small, all from the
@@ -81,7 +82,7 @@ def takes(items, cache, voices, asr, shard, shards):
         if text.startswith("az:"):
             t = re.sub(r" / |, ?(?=[^ ]+$)", ", ", text[3:]); t = t if t[-1] in ".?!" else t + "."
             short, best = t.count(" ") < 1, (float(old["q"]), old["x"]) if weak else (-1, None)
-            tries = [(v, h, c) for h in ((0, 1) if "x" in t.lower() else (0,)) for v in (0, 1) for c in (("Bəli, ", "") if short else ("",))]
+            tries = [(v, h, c) for h in ((0, 1) if "x" in t.lower() else (0,)) for v in ((voice, 1 - voice) if short else (voice,)) for c in (("Bəli, ", "") if short else ("",))]
             if weak: tries = [(v, h, c) for c in ("", "Bu söz, ", "Yaxşı, ", "", "İndi, ") for v in (0, 1) for h in ((0, 1) if "x" in t.lower() else (0,))]
             for v, h, c in tries * (1 if short else 2):
                 x = azv[v](c + (t if c else t[0].replace("i", "İ").upper() + t[1:]), h); x = after_pause(x) if c else trim(x)
@@ -109,9 +110,10 @@ def takes(items, cache, voices, asr, shard, shards):
         if best[1] is None: best = (0, trim(say(slow[voice], end)))
         np.savez(f, q=best[0], x=best[1])
 
-def pack(items, cache):
+def pack(items, cache, out=None):
+    """With an output folder (the Azerbaijani app: az/audio) every text is Azerbaijani and the index leaves out "az:"."""
     import lameenc
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio")
+    bare = out is not None; out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio")
     packs, index, low, skipped = {}, {}, [], []
     for name, voice, text in items:
         z = np.load(path(cache, voice, text)); x = z["x"]
@@ -120,7 +122,7 @@ def pack(items, cache):
         x = np.concatenate([np.zeros(SR // 20, np.float32), x * (0.85 / np.abs(x).max()), np.zeros(SR // 10, np.float32)])
         e = lameenc.Encoder(); e.set_bit_rate(32); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence()
         b = bytes(e.encode((x * 32767).astype(np.int16).tobytes()) + e.flush())
-        buf = packs.setdefault(name, bytearray()); index[text] = [name, len(buf), len(b)]; buf += b
+        buf = packs.setdefault(name, bytearray()); index[text[3:] if bare else text] = [name, len(buf), len(b)]; buf += b
     for name, buf in packs.items():
         with open(f"{out}/{name}.mp3", "wb") as f: f.write(buf)
     with open(f"{out}/index.js", "w") as f:
@@ -131,4 +133,4 @@ def pack(items, cache):
 if __name__ == "__main__":
     items = json.load(open(sys.argv[2]))
     if sys.argv[1] == "takes": takes(items, *sys.argv[3:6], int(sys.argv[6]), int(sys.argv[7]))
-    else: pack(items, sys.argv[3])
+    else: pack(items, *sys.argv[3:5])
