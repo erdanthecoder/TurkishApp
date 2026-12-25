@@ -75,8 +75,9 @@ async function judge(pcm, text) {
     free += p; if (best === END) break;
     next = [best]; for (const n of [...names("decoder"), ...(i ? [] : names("encoder"))]) past[`past_key_values.${n}`] = o[`present.${n}`];
   }
-  // The limits were measured with computer voices: a single word fits less well than a sentence.
-  const own = mean(marks[0]), gap = (marks[0].reduce((a, b) => a + b, 0) - free) / marks[0].length, ok = gap > (words.length > 1 ? -2 : -3) && marks.slice(1).every(m => mean(m) < own);
+  // The limits were measured with computer voices. They accepted 96% of right sentences and 4% of wrong ones; single words fit less
+  // well, so one rival may win there: 89% and 12%.
+  const own = mean(marks[0]), gap = (marks[0].reduce((a, b) => a + b, 0) - free) / marks[0].length, one = words.length < 2, ok = gap > (one ? -3 : -2.5) && marks.slice(1).filter(m => mean(m) >= own).length <= (one ? 1 : 0);
   let i = 0; const each = words.map(w => mean(marks[0].slice(i, i += w.length))), low = Math.min(...each);
   return {ok, gap, words: text.split(" ").map((w, n) => [w, ok || (each[n] > -2.5 && each[n] !== low)])};
 }

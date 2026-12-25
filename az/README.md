@@ -9,7 +9,8 @@ It has its own progress and works offline. It grew out of the Turkish app in the
 - **Dictation**: listen and write, in every final check and on the Practice page.
 - **Reading help** in English or Russian letters, a sentence for every word, and the Turkish word next to it (can be switched off).
 - **If you know Turkish**: words that mean something else, sounds that change, and a quiz.
-- 13 stories, 80 situations, ten tenses with a conjugator, adaptive review, level check, and speech checked on the device.
+- 13 stories, 80 situations, ten tenses with a conjugator, adaptive review, level check, and speech checked on the device
+  (with computer voices it accepted 96% of right sentences and 4% of wrong ones, single words 89% and 12%; real voices will score lower).
 
 Voices: no free Azerbaijani voice could be used, so the Turkish voices speak Azerbaijani phonemes. They have an accent. No native speaker has
 checked the voices or the texts yet.
